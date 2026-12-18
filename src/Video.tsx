@@ -442,9 +442,6 @@ export const Video: React.FC = () => {
 
       <GrainTexture />
       <Vignette />
-      <div style={{position: 'absolute', top: 10, right: 10, color: 'lime', fontSize: 20, fontFamily: 'monospace', background: 'black', padding: 6, zIndex: 999}}>
-        f={frame} p1={hookPush1.toFixed(2)} p2={hookPush2.toFixed(2)} p3={hookPush3.toFixed(2)} scale={camScale.toFixed(3)} camX={camX.toFixed(1)} camY={camY.toFixed(1)}
-      </div>
 
       <BigNumber n="120" sub="lenguas en un solo país" appearAt={fAt(1)} fadeOutAt={fEnd(2) + 14} />
       <DataCard text="Y NINGUNA ES LA QUE LOS UNE" slot={0} appearAt={fAt(3)} fadeOutAt={fAt(5)} />
