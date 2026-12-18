@@ -744,10 +744,10 @@ export const Video: React.FC = () => {
       <DataCard text="1963: ZANZÍBAR SE INDEPENDIZA" slot={0} appearAt={fAt(28)} fadeOutAt={fAt(31)} />
       <DataCard text="1964: REVOLUCIÓN Y UNIÓN CON TANGANICA" slot={0} appearAt={fAt(31)} fadeOutAt={fAt(33)} />
       <FlowArrow
-        x0={geo.zanzibar[0]}
-        y0={geo.zanzibar[1]}
-        x1={geo.dar[0]}
-        y1={geo.dar[1] + 60}
+        x0={geo.tanzaniaCenter[0]}
+        y0={geo.tanzaniaCenter[1] - 40}
+        x1={geo.zanzibar[0]}
+        y1={geo.zanzibar[1] - 10}
         label="Tanganica + Zanzíbar = Tanzania"
         appearAt={fAt(31)}
         fadeOutAt={fAt(33)}
