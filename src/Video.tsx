@@ -83,6 +83,41 @@ const DataCard: React.FC<{text: string; appearAt: number; fadeOutAt?: number; sl
   );
 };
 
+const SmallDot: React.FC<{x: number; y: number; appearAt: number; fadeOutAt?: number}> = ({x, y, appearAt, fadeOutAt}) => {
+  const frame = useCurrentFrame();
+  const opIn = interpolate(frame, [appearAt, appearAt + 10], [0, 1], cl);
+  const opOut = fadeOutAt ? interpolate(frame, [fadeOutAt, fadeOutAt + 14], [1, 0], cl) : 1;
+  const op = Math.min(opIn, opOut);
+  const pulse = 0.6 + 0.4 * Math.sin(frame / 14 + x);
+  return (
+    <div style={{position: 'absolute', left: x, top: y, opacity: op, transform: 'translate(-50%,-50%)'}}>
+      <div style={{width: 7, height: 7, borderRadius: '50%', background: ACCENT, boxShadow: `0 0 0 ${3 * pulse}px ${ACCENT}55, 0 0 0 2px rgba(255,255,255,.6)`}} />
+    </div>
+  );
+};
+
+// Red teje una fina red de puntos y lineas punteadas sobre el territorio que se mantiene visible
+// durante todo un tramo (como hace la referencia), para que el mapa nunca se quede "pelado".
+const NetworkWeb: React.FC<{points: [number, number][]; links: [number, number][]; appearAt: number; fadeOutAt?: number}> = ({
+  points,
+  links,
+  appearAt,
+  fadeOutAt,
+}) => {
+  return (
+    <>
+      <svg style={{position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none'}}>
+        {links.map(([a, b], i) => (
+          <Route key={i} x0={points[a][0]} y0={points[a][1]} x1={points[b][0]} y1={points[b][1]} appearAt={appearAt + i * 6} fadeOutAt={fadeOutAt} />
+        ))}
+      </svg>
+      {points.map(([x, y], i) => (
+        <SmallDot key={i} x={x} y={y} appearAt={appearAt + i * 4} fadeOutAt={fadeOutAt} />
+      ))}
+    </>
+  );
+};
+
 const Pin: React.FC<{x: number; y: number; label: string; color?: string; appearAt: number; fadeOutAt?: number}> = ({
   x,
   y,
@@ -463,6 +498,10 @@ export const Video: React.FC = () => {
       sukuma: pt(33.0, -2.5),
       chagga: pt(37.35, -3.35),
       haya: pt(31.8, -1.3),
+      dodoma: pt(35.74, -6.17),
+      tabora: pt(32.8, -5.02),
+      mbeya: pt(33.45, -8.9),
+      arusha: pt(36.68, -3.37),
     };
   }, []);
 
@@ -564,6 +603,24 @@ export const Video: React.FC = () => {
         <Pin x={geo.kilwa[0]} y={geo.kilwa[1]} label="Kilwa" appearAt={fAt(11)} fadeOutAt={fAt(17)} />
         <Pin x={geo.mombasa[0]} y={geo.mombasa[1]} label="Mombasa" appearAt={fAt(11) + 8} fadeOutAt={fAt(17)} />
         <Pin x={geo.zanzibar[0]} y={geo.zanzibar[1]} label="Zanzíbar" appearAt={fAt(14)} fadeOutAt={fAt(22)} />
+
+        {/* Red de puntos y rutas punteadas que queda tejida sobre el territorio durante todo el tramo
+            colonial/Nyerere (antes aquí no había nada más que el banner de texto flotando sobre el mapa vacío). */}
+        <NetworkWeb
+          points={[geo.dar, geo.zanzibar, geo.dodoma, geo.tabora, geo.arusha, geo.mbeya, geo.sukuma, geo.chagga, geo.haya]}
+          links={[
+            [0, 1],
+            [0, 2],
+            [2, 3],
+            [2, 4],
+            [2, 5],
+            [3, 6],
+            [4, 7],
+            [3, 8],
+          ]}
+          appearAt={fAt(17)}
+          fadeOutAt={fAt(44)}
+        />
         <Pin x={geo.zanzibar[0]} y={geo.zanzibar[1]} label="Zanzíbar" color={PROTAGONIST} appearAt={fAt(28)} fadeOutAt={fAt(35)} />
         <Pin x={geo.dar[0]} y={geo.dar[1]} label="Tanzania" color={PROTAGONIST} appearAt={fAt(32)} />
         <Pin x={geo.nyererePin[0]} y={geo.nyererePin[1]} label="Julius Nyerere" color={PROTAGONIST} appearAt={fAt(35)} fadeOutAt={fAt(42)} />
