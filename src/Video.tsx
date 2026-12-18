@@ -396,20 +396,21 @@ export const Video: React.FC = () => {
   lerpCam(pushZanzibar2, 2.3, zanzibarX, zanzibarY - 1.5);
   lerpCam(pullWideCoast, 1.6, (kilwaX + zanzibarX) / 2, (kilwaY + zanzibarY) / 2);
   const tzX = (geo.tanzaniaCenter[0] / W) * 100, tzY = (geo.tanzaniaCenter[1] / H) * 100;
-  lerpCam(toColonial, 2.5, tzX, tzY);
-  lerpCam(fillColonial1, 2.3, tzX - 0.8, tzY + 1.2);
-  lerpCam(fillColonial2, 2.4, tzX + 1, tzY - 0.5);
-  lerpCam(pushBritish, 2.1, tzX + 1.5, tzY - 1.5);
-  lerpCam(fillElite, 2.35, tzX + 0.5, tzY + 0.5);
-  lerpCam(pushElite, 2.6, tzX - 1, tzY + 1);
-  lerpCam(fillPreZanzibar, 2.3, tzX + 0.8, tzY - 1);
-  lerpCam(pushZanzibarStory, 2.1, zanzibarX, zanzibarY);
-  lerpCam(fillPreUnion, 1.9, (tzX + zanzibarX) / 2 + 1, (tzY + zanzibarY) / 2 - 1);
-  lerpCam(pullUnion, 1.75, (tzX + zanzibarX) / 2, (tzY + zanzibarY) / 2);
-  lerpCam(fillPreNyerere, 2.2, tzX + 0.6, tzY - 0.6);
-  lerpCam(pushNyerereFrame, 2.3, tzX, tzY);
-  lerpCam(fillMidNyerere, 2.4, tzX - 0.7, tzY + 0.9);
-  lerpCam(pushNyerereMid, 2.45, tzX + 1.2, tzY - 0.8);
+  // Saltos grandes y alternados (no nudges de 0.1-0.2): cada reencuadre debe notarse de verdad al verlo.
+  lerpCam(toColonial, 2.6, tzX, tzY);
+  lerpCam(fillColonial1, 1.8, tzX - 3, tzY + 3); // tira hacia atras, bien visible
+  lerpCam(fillColonial2, 2.9, tzX + 2.5, tzY - 2); // empuja fuerte hacia dentro
+  lerpCam(pushBritish, 1.9, tzX + 3, tzY - 3);
+  lerpCam(fillElite, 2.8, tzX - 2, tzY + 2);
+  lerpCam(pushElite, 2.0, tzX - 3.5, tzY + 2.5);
+  lerpCam(fillPreZanzibar, 2.7, tzX + 2, tzY - 2);
+  lerpCam(pushZanzibarStory, 1.9, zanzibarX - 2, zanzibarY + 2);
+  lerpCam(fillPreUnion, 2.6, (tzX + zanzibarX) / 2 + 2.5, (tzY + zanzibarY) / 2 - 2.5);
+  lerpCam(pullUnion, 1.6, (tzX + zanzibarX) / 2, (tzY + zanzibarY) / 2);
+  lerpCam(fillPreNyerere, 2.7, tzX + 2.5, tzY - 2.5);
+  lerpCam(pushNyerereFrame, 1.9, tzX - 2, tzY + 2);
+  lerpCam(fillMidNyerere, 2.8, tzX - 2.5, tzY + 2);
+  lerpCam(pushNyerereMid, 2.2, tzX + 2, tzY - 2);
   lerpCam(fillNyerere1, 2.5, tzX - 1.5, tzY + 1);
   lerpCam(fillNyerere2, 2.25, tzX + 1.5, tzY - 1);
   lerpCam(pullBack, 1, 50, 48);
