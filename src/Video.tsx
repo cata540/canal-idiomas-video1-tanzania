@@ -156,6 +156,78 @@ const Pin: React.FC<{x: number; y: number; label: string; color?: string; appear
   );
 };
 
+// Flecha gruesa con punta real y flujo animado constante (como las rutas transatlanticas de la
+// referencia), para marcar movimiento/union/expansion en el mapa, no solo una linea punteada quieta.
+const FlowArrow: React.FC<{x0: number; y0: number; x1: number; y1: number; label?: string; appearAt: number; fadeOutAt?: number}> = ({
+  x0,
+  y0,
+  x1,
+  y1,
+  label,
+  appearAt,
+  fadeOutAt,
+}) => {
+  const frame = useCurrentFrame();
+  const draw = interpolate(frame, [appearAt, appearAt + 30], [0, 1], {...cl, easing: Easing.out(Easing.cubic)});
+  const opOut = fadeOutAt ? interpolate(frame, [fadeOutAt, fadeOutAt + 16], [1, 0], cl) : 1;
+  const op = Math.min(interpolate(frame, [appearAt, appearAt + 10], [0, 1], cl), opOut);
+  const ex = x0 + (x1 - x0) * draw;
+  const ey = y0 + (y1 - y0) * draw;
+  const ang = Math.atan2(y1 - y0, x1 - x0);
+  const ah = 16;
+  const mx = (x0 + x1) / 2;
+  const my = (y0 + y1) / 2 - 22;
+  return (
+    <>
+      <svg style={{position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none'}}>
+        <line
+          x1={x0}
+          y1={y0}
+          x2={ex}
+          y2={ey}
+          stroke={ACCENT}
+          strokeWidth={5}
+          strokeDasharray="4 14"
+          strokeLinecap="round"
+          opacity={0.95 * op}
+          style={{strokeDashoffset: -(frame % 36)}}
+        />
+        {draw > 0.98 && (
+          <polygon
+            points={`${ex},${ey} ${ex - ah * Math.cos(ang - 0.45)},${ey - ah * Math.sin(ang - 0.45)} ${ex - ah * Math.cos(ang + 0.45)},${ey - ah * Math.sin(ang + 0.45)}`}
+            fill={ACCENT}
+            opacity={op}
+          />
+        )}
+      </svg>
+      {label && (
+        <div
+          style={{
+            position: 'absolute',
+            left: mx,
+            top: my,
+            transform: 'translate(-50%,-50%)',
+            opacity: op,
+            background: CREAM,
+            color: '#20140f',
+            fontFamily: SERIF,
+            fontWeight: 700,
+            fontSize: 19,
+            letterSpacing: 0.5,
+            textTransform: 'uppercase',
+            padding: '4px 12px',
+            borderRadius: 3,
+            whiteSpace: 'nowrap',
+            boxShadow: '0 4px 10px rgba(0,0,0,.4)',
+          }}
+        >
+          {label}
+        </div>
+      )}
+    </>
+  );
+};
+
 const Route: React.FC<{x0: number; y0: number; x1: number; y1: number; appearAt: number; fadeOutAt?: number}> = ({
   x0,
   y0,
@@ -629,8 +701,11 @@ export const Video: React.FC = () => {
         <Pin x={geo.haya[0]} y={geo.haya[1]} label="Haya" appearAt={fAt(39) + 20} fadeOutAt={fAt(42)} />
 
         <Pin x={geo.nairobi[0]} y={geo.nairobi[1]} label="Kenia: inglés" color={COLONIAL} appearAt={fAt(47)} fadeOutAt={fAt(52)} />
+        <FlowArrow x0={geo.dar[0]} y0={geo.dar[1]} x1={geo.nairobi[0]} y1={geo.nairobi[1]} appearAt={fAt(47)} fadeOutAt={fAt(48)} />
         <Pin x={geo.lagos[0]} y={geo.lagos[1]} label="Nigeria: inglés" color={COLONIAL} appearAt={fAt(48)} fadeOutAt={fAt(52)} />
+        <FlowArrow x0={geo.dar[0]} y0={geo.dar[1]} x1={geo.lagos[0]} y1={geo.lagos[1]} appearAt={fAt(48)} fadeOutAt={fAt(49)} />
         <Pin x={geo.kinshasa[0]} y={geo.kinshasa[1]} label="RDC: francés" color={COLONIAL} appearAt={fAt(49)} fadeOutAt={fAt(52)} />
+        <FlowArrow x0={geo.dar[0]} y0={geo.dar[1]} x1={geo.kinshasa[0]} y1={geo.kinshasa[1]} appearAt={fAt(49)} fadeOutAt={fAt(50)} />
       </AbsoluteFill>
 
       <GrainTexture />
@@ -666,8 +741,20 @@ export const Video: React.FC = () => {
         rightColor={PROTAGONIST}
         rightText="habla suajili"
       />
-      <DataCard text="1964: NACE TANZANIA" slot={0} appearAt={fAt(31)} fadeOutAt={fAt(35)} />
+      <DataCard text="1963: ZANZÍBAR SE INDEPENDIZA" slot={0} appearAt={fAt(28)} fadeOutAt={fAt(31)} />
+      <DataCard text="1964: REVOLUCIÓN Y UNIÓN CON TANGANICA" slot={0} appearAt={fAt(31)} fadeOutAt={fAt(33)} />
+      <FlowArrow
+        x0={geo.zanzibar[0]}
+        y0={geo.zanzibar[1]}
+        x1={geo.dar[0]}
+        y1={geo.dar[1] + 60}
+        label="Tanganica + Zanzíbar = Tanzania"
+        appearAt={fAt(31)}
+        fadeOutAt={fAt(33)}
+      />
+      <DataCard text="1964: NACE TANZANIA" slot={0} appearAt={fAt(33)} fadeOutAt={fAt(35)} />
       <DataCard text="PRESIDENTE: JULIUS NYERERE" slot={0} appearAt={fAt(35)} fadeOutAt={fAt(38)} />
+      <DataCard text="120+ LENGUAS LOCALES, NINGUNA MAYORITARIA" slot={0} appearAt={fAt(38)} fadeOutAt={fAt(40)} />
       <ComparisonCard
         x={70}
         y={150}
@@ -707,6 +794,20 @@ export const Video: React.FC = () => {
         y={150}
         appearAt={fAt(45)}
         fadeOutAt={fAt(46)}
+      />
+
+      <DataCard text="¿POR QUÉ TANZANIA ES DIFERENTE?" slot={0} appearAt={fAt(46)} fadeOutAt={fAt(47)} />
+      <ComparisonCard
+        x={70}
+        y={150}
+        appearAt={fAt(50)}
+        fadeOutAt={fAt(52)}
+        leftLabel="VECINOS"
+        leftColor={COLONIAL}
+        leftText="lengua del colonizador"
+        rightLabel="TANZANIA"
+        rightColor={PROTAGONIST}
+        rightText="lengua propia"
       />
 
       <TitleCard appearAt={fAt(52)} />
