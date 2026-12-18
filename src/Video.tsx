@@ -340,22 +340,64 @@ export const Video: React.FC = () => {
   // 1) Apertura: plano general de África. 2) Costa suajili (causa 1). 3) Tanzania/Zanzíbar (causas 2-4).
   // 4) Plano general de nuevo para comparar vecinos. 5) Cierre en Tanzania.
   const seg = (a: number, b: number) => interpolate(frame, [a, b], [0, 1], {...cl, easing: Easing.inOut(Easing.cubic)});
-  const toCoast = seg(0, fAt(9) + 10);
+  const snap = (a: number, b: number) => interpolate(frame, [a, b], [0, 1], {...cl, easing: Easing.out(Easing.cubic)});
+  // Gancho: 3 empujes rápidos y perceptibles (no una deriva lenta continua), con "holds" entre medias.
+  const hookPush1 = snap(20, 55); // posicion 1->2: salto rapido nada mas arrancar
+  const hookPush2 = snap(260, 300); // posicion 2->3: segundo salto, cuando entra la 2a data card
+  const hookPush3 = snap(560, 620); // posicion 3->4: tercer salto, antes de decir "Tanzania"
+  // Tramo "costa suajili" (frases 10-16, ~45s-93s): mas saltos de cámara visitando Kilwa/Mombasa/Zanzíbar,
+  // nunca más de ~10-13s seguidos sin reencuadre.
+  const pushMombasa = snap(1400, 1460); // "Kilwa, Mombasa o Zanzíbar"
+  const pushZanzibar1 = snap(1650, 1710); // comerciantes árabes y persas
+  const pushZanzibar2 = snap(2060, 2120); // sultanes árabes en Zanzíbar
+  const pullWideCoast = snap(2320, 2380); // "lengua de referencia de todo ese comercio"
   const toColonial = seg(fEnd(16), fAt(17) + 30);
+  // Tramo colonial (frases 17-44, ~94s-270s): sin esto la cámara se quedaba 3 minutos clavada en una sola posición.
+  const pushBritish = snap(3860, 3920); // "pasa a manos británicas" (id22)
+  const pushElite = snap(4610, 4680); // "inglés para la élite, suajili para la vida diaria" (id26)
+  const pushZanzibarStory = snap(5240, 5310); // "aquí llega Zanzíbar" (id28)
+  const pullUnion = snap(5800, 5870); // "se une al Tanganica... Tanzania" (id31-32)
+  const pushNyerereFrame = snap(6500, 6560); // justo antes del tramo de Nyerere (id35)
+  const pushNyerereMid = snap(7090, 7150); // "Nyerere hizo justo lo contrario" (id37)
   const pullBack = seg(fAt(45), fAt(46) + 10);
+  // Comparacion con vecinos (frases 46-50, ~285s-321s): un pais distinto cada vez, no un plano general fijo.
+  const pushKenya = snap(8700, 8760); // Kenia (id47)
+  const pushNigeria = snap(8990, 9050); // Nigeria (id48)
+  const pushDRC = snap(9330, 9390); // RD Congo (id49)
   const toFinal = seg(fAt(51), fAt(52) + 20);
+  const pushCloseOut = snap(10220, 10280); // pequeno ultimo ajuste en el cierre, nunca clavado del todo
 
-  // combinamos las 4 transiciones en una única posición de cámara (último movimiento gana)
+  // combinamos las transiciones en una única posición de cámara (último movimiento gana)
   let camScale = 1, camX = 50, camY = 50;
   const lerpCam = (p: number, scale: number, x: number, y: number) => {
     camScale = camScale + (scale - camScale) * p;
     camX = camX + (x - camX) * p;
     camY = camY + (y - camY) * p;
   };
-  lerpCam(toCoast, 1.7, (geo.kilwa[0] / W) * 100, (geo.kilwa[1] / H) * 100);
-  lerpCam(toColonial, 2.5, (geo.tanzaniaCenter[0] / W) * 100, (geo.tanzaniaCenter[1] / H) * 100);
+  const kilwaX = (geo.kilwa[0] / W) * 100, kilwaY = (geo.kilwa[1] / H) * 100;
+  const mombasaX = (geo.mombasa[0] / W) * 100, mombasaY = (geo.mombasa[1] / H) * 100;
+  const zanzibarX = (geo.zanzibar[0] / W) * 100, zanzibarY = (geo.zanzibar[1] / H) * 100;
+  lerpCam(hookPush1, 1.25, 50 + (kilwaX - 50) * 0.35, 50 + (kilwaY - 50) * 0.35);
+  lerpCam(hookPush2, 1.5, 50 + (kilwaX - 50) * 0.7, 50 + (kilwaY - 50) * 0.7);
+  lerpCam(hookPush3, 1.8, kilwaX, kilwaY);
+  lerpCam(pushMombasa, 1.6, mombasaX, mombasaY);
+  lerpCam(pushZanzibar1, 2.0, zanzibarX, zanzibarY);
+  lerpCam(pushZanzibar2, 2.3, zanzibarX, zanzibarY - 1.5);
+  lerpCam(pullWideCoast, 1.6, (kilwaX + zanzibarX) / 2, (kilwaY + zanzibarY) / 2);
+  const tzX = (geo.tanzaniaCenter[0] / W) * 100, tzY = (geo.tanzaniaCenter[1] / H) * 100;
+  lerpCam(toColonial, 2.5, tzX, tzY);
+  lerpCam(pushBritish, 2.1, tzX + 1.5, tzY - 1.5);
+  lerpCam(pushElite, 2.6, tzX - 1, tzY + 1);
+  lerpCam(pushZanzibarStory, 2.1, zanzibarX, zanzibarY);
+  lerpCam(pullUnion, 1.75, (tzX + zanzibarX) / 2, (tzY + zanzibarY) / 2);
+  lerpCam(pushNyerereFrame, 2.3, tzX, tzY);
+  lerpCam(pushNyerereMid, 2.45, tzX + 1.2, tzY - 0.8);
   lerpCam(pullBack, 1, 50, 48);
-  lerpCam(toFinal, 2.3, (geo.tanzaniaCenter[0] / W) * 100, (geo.tanzaniaCenter[1] / H) * 100);
+  lerpCam(pushKenya, 1.5, (geo.nairobi[0] / W) * 100, (geo.nairobi[1] / H) * 100);
+  lerpCam(pushNigeria, 1.35, (geo.lagos[0] / W) * 100, (geo.lagos[1] / H) * 100);
+  lerpCam(pushDRC, 1.4, (geo.kinshasa[0] / W) * 100, (geo.kinshasa[1] / H) * 100);
+  lerpCam(toFinal, 2.3, tzX, tzY);
+  lerpCam(pushCloseOut, 2.5, tzX - 0.8, tzY + 0.6);
 
   // Deriva continua y muy suave: la cámara nunca queda pixel a pixel congelada,
   // aunque no haya un empuje grande en ese tramo (regla: nada de pantalla fija).
@@ -401,7 +443,7 @@ export const Video: React.FC = () => {
       <GrainTexture />
       <Vignette />
       <div style={{position: 'absolute', top: 10, right: 10, color: 'lime', fontSize: 20, fontFamily: 'monospace', background: 'black', padding: 6, zIndex: 999}}>
-        f={frame} toCoast={toCoast.toFixed(3)} scale={camScale.toFixed(3)} camX={camX.toFixed(1)} camY={camY.toFixed(1)}
+        f={frame} p1={hookPush1.toFixed(2)} p2={hookPush2.toFixed(2)} p3={hookPush3.toFixed(2)} scale={camScale.toFixed(3)} camX={camX.toFixed(1)} camY={camY.toFixed(1)}
       </div>
 
       <BigNumber n="120" sub="lenguas en un solo país" appearAt={fAt(1)} fadeOutAt={fEnd(2) + 14} />
