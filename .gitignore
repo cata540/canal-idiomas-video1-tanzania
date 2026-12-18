@@ -3,8 +3,9 @@ out
 data/audio
 data/voice/*.mp3
 out_gh*
-out_debug
-out_final
-video_compartir_v2.mp4
+out_debug*
+out_final*
+video_compartir*.mp4
+video_final*.mp4
 contact_sheet*.jpg
 miniatura*.jpg

@@ -347,18 +347,28 @@ export const Video: React.FC = () => {
   const hookPush3 = snap(560, 620); // posicion 3->4: tercer salto, antes de decir "Tanzania"
   // Tramo "costa suajili" (frases 10-16, ~45s-93s): mas saltos de cámara visitando Kilwa/Mombasa/Zanzíbar,
   // nunca más de ~10-13s seguidos sin reencuadre.
+  const fillHook = snap(1000, 1050); // relleno: sin esto 26s fijo entre el 3er salto y Mombasa
   const pushMombasa = snap(1400, 1460); // "Kilwa, Mombasa o Zanzíbar"
   const pushZanzibar1 = snap(1650, 1710); // comerciantes árabes y persas
   const pushZanzibar2 = snap(2060, 2120); // sultanes árabes en Zanzíbar
   const pullWideCoast = snap(2320, 2380); // "lengua de referencia de todo ese comercio"
   const toColonial = seg(fEnd(16), fAt(17) + 30);
   // Tramo colonial (frases 17-44, ~94s-270s): sin esto la cámara se quedaba 3 minutos clavada en una sola posición.
+  const fillColonial1 = snap(3100, 3160); // relleno: 34s fijo entre inicio colonial y el salto británico
+  const fillColonial2 = snap(3500, 3560);
   const pushBritish = snap(3860, 3920); // "pasa a manos británicas" (id22)
+  const fillElite = snap(4250, 4310); // relleno: 23s fijo antes de la élite
   const pushElite = snap(4610, 4680); // "inglés para la élite, suajili para la vida diaria" (id26)
+  const fillPreZanzibar = snap(4950, 5010); // relleno
   const pushZanzibarStory = snap(5240, 5310); // "aquí llega Zanzíbar" (id28)
+  const fillPreUnion = snap(5550, 5610); // relleno
   const pullUnion = snap(5800, 5870); // "se une al Tanganica... Tanzania" (id31-32)
+  const fillPreNyerere = snap(6150, 6210); // relleno: 21s fijo antes del tramo Nyerere
   const pushNyerereFrame = snap(6500, 6560); // justo antes del tramo de Nyerere (id35)
+  const fillMidNyerere = snap(6800, 6860); // relleno
   const pushNyerereMid = snap(7090, 7150); // "Nyerere hizo justo lo contrario" (id37)
+  const fillNyerere1 = snap(7500, 7560); // relleno: 37s fijo entre el tramo Nyerere y el pullback
+  const fillNyerere2 = snap(7900, 7960);
   const pullBack = seg(fAt(45), fAt(46) + 10);
   // Comparacion con vecinos (frases 46-50, ~285s-321s): un pais distinto cada vez, no un plano general fijo.
   const pushKenya = snap(8700, 8760); // Kenia (id47)
@@ -380,18 +390,28 @@ export const Video: React.FC = () => {
   lerpCam(hookPush1, 1.25, 50 + (kilwaX - 50) * 0.35, 50 + (kilwaY - 50) * 0.35);
   lerpCam(hookPush2, 1.5, 50 + (kilwaX - 50) * 0.7, 50 + (kilwaY - 50) * 0.7);
   lerpCam(hookPush3, 1.8, kilwaX, kilwaY);
+  lerpCam(fillHook, 1.95, kilwaX + 1, kilwaY + 1);
   lerpCam(pushMombasa, 1.6, mombasaX, mombasaY);
   lerpCam(pushZanzibar1, 2.0, zanzibarX, zanzibarY);
   lerpCam(pushZanzibar2, 2.3, zanzibarX, zanzibarY - 1.5);
   lerpCam(pullWideCoast, 1.6, (kilwaX + zanzibarX) / 2, (kilwaY + zanzibarY) / 2);
   const tzX = (geo.tanzaniaCenter[0] / W) * 100, tzY = (geo.tanzaniaCenter[1] / H) * 100;
   lerpCam(toColonial, 2.5, tzX, tzY);
+  lerpCam(fillColonial1, 2.3, tzX - 0.8, tzY + 1.2);
+  lerpCam(fillColonial2, 2.4, tzX + 1, tzY - 0.5);
   lerpCam(pushBritish, 2.1, tzX + 1.5, tzY - 1.5);
+  lerpCam(fillElite, 2.35, tzX + 0.5, tzY + 0.5);
   lerpCam(pushElite, 2.6, tzX - 1, tzY + 1);
+  lerpCam(fillPreZanzibar, 2.3, tzX + 0.8, tzY - 1);
   lerpCam(pushZanzibarStory, 2.1, zanzibarX, zanzibarY);
+  lerpCam(fillPreUnion, 1.9, (tzX + zanzibarX) / 2 + 1, (tzY + zanzibarY) / 2 - 1);
   lerpCam(pullUnion, 1.75, (tzX + zanzibarX) / 2, (tzY + zanzibarY) / 2);
+  lerpCam(fillPreNyerere, 2.2, tzX + 0.6, tzY - 0.6);
   lerpCam(pushNyerereFrame, 2.3, tzX, tzY);
+  lerpCam(fillMidNyerere, 2.4, tzX - 0.7, tzY + 0.9);
   lerpCam(pushNyerereMid, 2.45, tzX + 1.2, tzY - 0.8);
+  lerpCam(fillNyerere1, 2.5, tzX - 1.5, tzY + 1);
+  lerpCam(fillNyerere2, 2.25, tzX + 1.5, tzY - 1);
   lerpCam(pullBack, 1, 50, 48);
   lerpCam(pushKenya, 1.5, (geo.nairobi[0] / W) * 100, (geo.nairobi[1] / H) * 100);
   lerpCam(pushNigeria, 1.35, (geo.lagos[0] / W) * 100, (geo.lagos[1] / H) * 100);
