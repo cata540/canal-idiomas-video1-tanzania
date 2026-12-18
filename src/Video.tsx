@@ -305,6 +305,141 @@ const TitleCard: React.FC<{appearAt: number}> = ({appearAt}) => {
   );
 };
 
+// Tarjeta de cita/palabra, estilo "farina -> harina" o "izquierda <- ezkerra" de la competencia:
+// una frase o termino destacado en una tarjeta flotante con textura papel.
+const QuoteCard: React.FC<{quote: string; translation: string; x: number; y: number; appearAt: number; fadeOutAt?: number}> = ({
+  quote,
+  translation,
+  x,
+  y,
+  appearAt,
+  fadeOutAt,
+}) => {
+  const frame = useCurrentFrame();
+  const opIn = interpolate(frame, [appearAt, appearAt + 12], [0, 1], cl);
+  const opOut = fadeOutAt ? interpolate(frame, [fadeOutAt, fadeOutAt + 14], [1, 0], cl) : 1;
+  const op = Math.min(opIn, opOut);
+  const scale = interpolate(frame, [appearAt, appearAt + 16], [0.85, 1], {...cl, easing: Easing.out(Easing.back(1.3))});
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        left: x,
+        top: y,
+        background: CREAM,
+        borderRadius: 8,
+        padding: '18px 26px',
+        boxShadow: '0 10px 30px rgba(0,0,0,.5)',
+        opacity: op,
+        transform: `scale(${scale})`,
+        textAlign: 'center',
+        maxWidth: 420,
+      }}
+    >
+      <div style={{fontFamily: SERIF, fontWeight: 700, fontSize: 34, color: '#1b1510', lineHeight: 1.15}}>{quote}</div>
+      <div style={{fontFamily: SERIF, fontWeight: 600, fontSize: 21, color: ACCENT, marginTop: 6, letterSpacing: 0.5}}>{translation}</div>
+    </div>
+  );
+};
+
+// Barras comparativas horizontales, estilo "la habla 30,2% / la usa tanto o mas 17,5%" de la competencia.
+const StatBar: React.FC<{
+  rows: {label: string; pct: number; color: string}[];
+  x: number;
+  y: number;
+  appearAt: number;
+  fadeOutAt?: number;
+}> = ({rows, x, y, appearAt, fadeOutAt}) => {
+  const frame = useCurrentFrame();
+  const opIn = interpolate(frame, [appearAt, appearAt + 12], [0, 1], cl);
+  const opOut = fadeOutAt ? interpolate(frame, [fadeOutAt, fadeOutAt + 14], [1, 0], cl) : 1;
+  const op = Math.min(opIn, opOut);
+  const maxW = 260;
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        left: x,
+        top: y,
+        background: CREAM,
+        borderRadius: 8,
+        padding: '18px 22px',
+        boxShadow: '0 10px 30px rgba(0,0,0,.5)',
+        opacity: op,
+        minWidth: 420,
+      }}
+    >
+      {rows.map((r, i) => {
+        const w = interpolate(frame, [appearAt + 10 + i * 10, appearAt + 36 + i * 10], [0, (r.pct / 100) * maxW], cl);
+        return (
+          <div key={i} style={{display: 'flex', alignItems: 'center', gap: 14, marginTop: i === 0 ? 0 : 12}}>
+            <div style={{fontFamily: SERIF, fontWeight: 600, fontSize: 19, color: '#1b1510', width: 210}}>{r.label}</div>
+            <div style={{width: maxW, height: 20, background: '#e4dcc4', borderRadius: 4, overflow: 'hidden'}}>
+              <div style={{width: w, height: '100%', background: r.color, borderRadius: 4}} />
+            </div>
+            <div style={{fontFamily: SERIF, fontWeight: 700, fontSize: 20, color: r.color, width: 60}}>{r.pct}%</div>
+          </div>
+        );
+      })}
+    </div>
+  );
+};
+
+// Pictograma de personas: fila de iconos, una parte coloreada, estilo "jovenes 16-24 anos" de la competencia.
+const PersonGrid: React.FC<{
+  title: string;
+  total: number;
+  filled: number;
+  color: string;
+  x: number;
+  y: number;
+  appearAt: number;
+  fadeOutAt?: number;
+}> = ({title, total, filled, color, x, y, appearAt, fadeOutAt}) => {
+  const frame = useCurrentFrame();
+  const opIn = interpolate(frame, [appearAt, appearAt + 12], [0, 1], cl);
+  const opOut = fadeOutAt ? interpolate(frame, [fadeOutAt, fadeOutAt + 14], [1, 0], cl) : 1;
+  const op = Math.min(opIn, opOut);
+  const cols = 10;
+  const rows = Math.ceil(total / cols);
+  const revealed = Math.floor(interpolate(frame, [appearAt + 8, appearAt + 50], [0, total], {...cl, easing: Easing.out(Easing.cubic)}));
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        left: x,
+        top: y,
+        background: '#141a24',
+        borderRadius: 8,
+        padding: '16px 20px',
+        boxShadow: '0 10px 30px rgba(0,0,0,.5)',
+        opacity: op,
+      }}
+    >
+      <div style={{fontFamily: SERIF, fontWeight: 700, fontSize: 16, color: CREAM, marginBottom: 10, letterSpacing: 0.5}}>{title}</div>
+      <div style={{display: 'grid', gridTemplateColumns: `repeat(${cols}, 1fr)`, gap: 6, width: cols * 22}}>
+        {Array.from({length: total}).map((_, i) => {
+          const isFilled = i < filled;
+          const shown = i < revealed;
+          return (
+            <div
+              key={i}
+              style={{
+                width: 16,
+                height: 16,
+                borderRadius: '50% 50% 45% 45%',
+                background: shown ? (isFilled ? color : '#4a5568') : 'transparent',
+                opacity: shown ? 1 : 0,
+                transition: 'none',
+              }}
+            />
+          );
+        })}
+      </div>
+    </div>
+  );
+};
+
 export const Video: React.FC = () => {
   const frame = useCurrentFrame();
 
@@ -345,30 +480,20 @@ export const Video: React.FC = () => {
   const hookPush1 = snap(20, 55); // posicion 1->2: salto rapido nada mas arrancar
   const hookPush2 = snap(260, 300); // posicion 2->3: segundo salto, cuando entra la 2a data card
   const hookPush3 = snap(560, 620); // posicion 3->4: tercer salto, antes de decir "Tanzania"
-  // Tramo "costa suajili" (frases 10-16, ~45s-93s): mas saltos de cámara visitando Kilwa/Mombasa/Zanzíbar,
-  // nunca más de ~10-13s seguidos sin reencuadre.
-  const fillHook = snap(1000, 1050); // relleno: sin esto 26s fijo entre el 3er salto y Mombasa
+  // Tramo "costa suajili" (frases 10-16, ~45s-93s): saltos de cámara ligados a la narración (Kilwa/Mombasa/Zanzíbar).
+  // Como la competencia: entre saltos la cámara se queda quieta y es el CONTENIDO (tarjetas, pictogramas) el que se mueve.
   const pushMombasa = snap(1400, 1460); // "Kilwa, Mombasa o Zanzíbar"
   const pushZanzibar1 = snap(1650, 1710); // comerciantes árabes y persas
   const pushZanzibar2 = snap(2060, 2120); // sultanes árabes en Zanzíbar
   const pullWideCoast = snap(2320, 2380); // "lengua de referencia de todo ese comercio"
   const toColonial = seg(fEnd(16), fAt(17) + 30);
-  // Tramo colonial (frases 17-44, ~94s-270s): sin esto la cámara se quedaba 3 minutos clavada en una sola posición.
-  const fillColonial1 = snap(3100, 3160); // relleno: 34s fijo entre inicio colonial y el salto británico
-  const fillColonial2 = snap(3500, 3560);
+  // Tramo colonial (frases 17-44, ~94s-270s): saltos ligados a la narración, el resto lo llevan las tarjetas/pictogramas.
   const pushBritish = snap(3860, 3920); // "pasa a manos británicas" (id22)
-  const fillElite = snap(4250, 4310); // relleno: 23s fijo antes de la élite
   const pushElite = snap(4610, 4680); // "inglés para la élite, suajili para la vida diaria" (id26)
-  const fillPreZanzibar = snap(4950, 5010); // relleno
   const pushZanzibarStory = snap(5240, 5310); // "aquí llega Zanzíbar" (id28)
-  const fillPreUnion = snap(5550, 5610); // relleno
   const pullUnion = snap(5800, 5870); // "se une al Tanganica... Tanzania" (id31-32)
-  const fillPreNyerere = snap(6150, 6210); // relleno: 21s fijo antes del tramo Nyerere
   const pushNyerereFrame = snap(6500, 6560); // justo antes del tramo de Nyerere (id35)
-  const fillMidNyerere = snap(6800, 6860); // relleno
   const pushNyerereMid = snap(7090, 7150); // "Nyerere hizo justo lo contrario" (id37)
-  const fillNyerere1 = snap(7500, 7560); // relleno: 37s fijo entre el tramo Nyerere y el pullback
-  const fillNyerere2 = snap(7900, 7960);
   const pullBack = seg(fAt(45), fAt(46) + 10);
   // Comparacion con vecinos (frases 46-50, ~285s-321s): un pais distinto cada vez, no un plano general fijo.
   const pushKenya = snap(8700, 8760); // Kenia (id47)
@@ -390,29 +515,19 @@ export const Video: React.FC = () => {
   lerpCam(hookPush1, 1.25, 50 + (kilwaX - 50) * 0.35, 50 + (kilwaY - 50) * 0.35);
   lerpCam(hookPush2, 1.5, 50 + (kilwaX - 50) * 0.7, 50 + (kilwaY - 50) * 0.7);
   lerpCam(hookPush3, 1.8, kilwaX, kilwaY);
-  lerpCam(fillHook, 1.95, kilwaX + 1, kilwaY + 1);
   lerpCam(pushMombasa, 1.6, mombasaX, mombasaY);
   lerpCam(pushZanzibar1, 2.0, zanzibarX, zanzibarY);
   lerpCam(pushZanzibar2, 2.3, zanzibarX, zanzibarY - 1.5);
   lerpCam(pullWideCoast, 1.6, (kilwaX + zanzibarX) / 2, (kilwaY + zanzibarY) / 2);
   const tzX = (geo.tanzaniaCenter[0] / W) * 100, tzY = (geo.tanzaniaCenter[1] / H) * 100;
-  // Saltos grandes y alternados (no nudges de 0.1-0.2): cada reencuadre debe notarse de verdad al verlo.
+  // Saltos ligados a la narración; entre medias la cámara se queda quieta y el contenido lleva el peso (como la competencia).
   lerpCam(toColonial, 2.6, tzX, tzY);
-  lerpCam(fillColonial1, 1.8, tzX - 3, tzY + 3); // tira hacia atras, bien visible
-  lerpCam(fillColonial2, 2.9, tzX + 2.5, tzY - 2); // empuja fuerte hacia dentro
   lerpCam(pushBritish, 1.9, tzX + 3, tzY - 3);
-  lerpCam(fillElite, 2.8, tzX - 2, tzY + 2);
-  lerpCam(pushElite, 2.0, tzX - 3.5, tzY + 2.5);
-  lerpCam(fillPreZanzibar, 2.7, tzX + 2, tzY - 2);
+  lerpCam(pushElite, 2.8, tzX - 2, tzY + 2);
   lerpCam(pushZanzibarStory, 1.9, zanzibarX - 2, zanzibarY + 2);
-  lerpCam(fillPreUnion, 2.6, (tzX + zanzibarX) / 2 + 2.5, (tzY + zanzibarY) / 2 - 2.5);
   lerpCam(pullUnion, 1.6, (tzX + zanzibarX) / 2, (tzY + zanzibarY) / 2);
-  lerpCam(fillPreNyerere, 2.7, tzX + 2.5, tzY - 2.5);
-  lerpCam(pushNyerereFrame, 1.9, tzX - 2, tzY + 2);
-  lerpCam(fillMidNyerere, 2.8, tzX - 2.5, tzY + 2);
-  lerpCam(pushNyerereMid, 2.2, tzX + 2, tzY - 2);
-  lerpCam(fillNyerere1, 2.5, tzX - 1.5, tzY + 1);
-  lerpCam(fillNyerere2, 2.25, tzX + 1.5, tzY - 1);
+  lerpCam(pushNyerereFrame, 2.4, tzX, tzY);
+  lerpCam(pushNyerereMid, 2.6, tzX + 1.5, tzY - 1.2);
   lerpCam(pullBack, 1, 50, 48);
   lerpCam(pushKenya, 1.5, (geo.nairobi[0] / W) * 100, (geo.nairobi[1] / H) * 100);
   lerpCam(pushNigeria, 1.35, (geo.lagos[0] / W) * 100, (geo.lagos[1] / H) * 100);
@@ -471,6 +586,14 @@ export const Video: React.FC = () => {
       <Bocadillo text="Jambo!" sub="suajili" x={1300} y={640} appearAt={fAt(8)} fadeOutAt={fAt(10)} />
 
       <DataCard text="+1000 AÑOS DE COMERCIO COSTERO" slot={0} appearAt={fAt(10)} fadeOutAt={fAt(17)} />
+      <QuoteCard
+        quote="safari"
+        translation="del árabe «safar» (viaje): bantú + árabe, la lengua mestiza de la costa"
+        x={1280}
+        y={760}
+        appearAt={fAt(13)}
+        fadeOutAt={fAt(14)}
+      />
       <DataCard text="1885: ÁFRICA ORIENTAL ALEMANA" slot={0} appearAt={fAt(17)} fadeOutAt={fAt(22)} />
       <DataCard text="NINGÚN FUNCIONARIO HABLABA LAS LENGUAS LOCALES" slot={1} appearAt={fAt(19)} fadeOutAt={fAt(22)} />
       <DataCard text="1919: PASA A GRAN BRETAÑA" slot={0} appearAt={fAt(22)} fadeOutAt={fAt(28)} />
@@ -500,9 +623,34 @@ export const Video: React.FC = () => {
         rightColor={PROTAGONIST}
         rightText="suajili para el país"
       />
-      <DataCard text="SIASA NI KISWAHILI — 1961" slot={0} appearAt={fAt(42)} fadeOutAt={fAt(44)} />
-      <DataCard text="90%+ HABLA SUAJILI" slot={0} appearAt={fAt(44)} fadeOutAt={fAt(52)} />
-      <DataCard text="MENOS DE 1/6 DOMINA EL INGLÉS" slot={1} appearAt={fAt(45)} fadeOutAt={fAt(52)} />
+      <QuoteCard
+        quote="Siasa ni Kiswahili"
+        translation="«La política se hace en suajili» — lema de Nyerere, 1961"
+        x={640}
+        y={760}
+        appearAt={fAt(42)}
+        fadeOutAt={fAt(44)}
+      />
+      <StatBar
+        x={70}
+        y={150}
+        appearAt={fAt(44)}
+        fadeOutAt={fAt(45)}
+        rows={[
+          {label: 'Habla suajili', pct: 90, color: PROTAGONIST},
+          {label: 'Domina el inglés', pct: 16, color: COLONIAL},
+        ]}
+      />
+      <PersonGrid
+        title="DE CADA 6 TANZANOS, DOMINA EL INGLÉS"
+        total={18}
+        filled={3}
+        color={COLONIAL}
+        x={70}
+        y={150}
+        appearAt={fAt(45)}
+        fadeOutAt={fAt(46)}
+      />
 
       <TitleCard appearAt={fAt(52)} />
     </AbsoluteFill>
