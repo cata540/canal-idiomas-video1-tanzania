@@ -1,0 +1,447 @@
+import React, {useMemo} from 'react';
+import {AbsoluteFill, Audio, Easing, interpolate, staticFile, useCurrentFrame} from 'remotion';
+import {geoMercator, geoPath} from 'd3-geo';
+import type {GeoPermissibleObjects} from 'd3-geo';
+import countries from '../public/data/ne_50m_admin_0_countries.json';
+import timeline from '../data/timeline.json';
+import {loadFont as loadSerif} from '@remotion/google-fonts/CormorantGaramond';
+
+const {fontFamily: SERIF} = loadSerif('normal', {weights: ['600', '700']});
+
+// Paleta calcada de "Por Qué Se Habla Así": mar azul marino, territorio colonial en granate,
+// territorio protagonista en verde, acentos en naranja/rojo para etiquetas.
+const SEA = '#1b2a4a';
+const NEUTRAL = '#8a7f63';
+const COLONIAL = '#8c1d2c';
+const PROTAGONIST = '#2f6b4f';
+const ACCENT = '#d94e2a';
+const CREAM = '#f3ecd9';
+
+const box = (x0: number, y0: number, x1: number, y1: number) => ({
+  type: 'Polygon' as const,
+  coordinates: [[[x0, y0], [x0, y1], [x1, y1], [x1, y0], [x0, y0]]],
+});
+const AFRICA_BOX = box(-12, -27, 46, 16);
+
+const cl = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
+const W = 1920;
+const H = 1080;
+const FPS = timeline.fps;
+
+const byId = new Map(timeline.sentences.map((s: any) => [s.id, s]));
+const fAt = (id: number) => (byId.get(id)?.startFrame ?? 0);
+const fEnd = (id: number) => (byId.get(id)?.endFrame ?? 0);
+
+const GrainTexture: React.FC = () => (
+  <AbsoluteFill
+    style={{
+      opacity: 0.55,
+      mixBlendMode: 'overlay',
+      backgroundImage:
+        'repeating-linear-gradient(0deg, rgba(255,255,255,0.05) 0px, rgba(255,255,255,0.05) 1px, transparent 1px, transparent 3px),' +
+        'repeating-linear-gradient(90deg, rgba(0,0,0,0.06) 0px, rgba(0,0,0,0.06) 1px, transparent 1px, transparent 3px)',
+    }}
+  />
+);
+
+const Vignette: React.FC = () => (
+  <AbsoluteFill
+    style={{background: 'radial-gradient(ellipse at center, transparent 45%, rgba(5,8,16,0.65) 100%)', pointerEvents: 'none'}}
+  />
+);
+
+// --- Tarjetas de dato apiladas en el margen superior izquierdo, por "slot" para no solaparse ---
+const DataCard: React.FC<{text: string; appearAt: number; fadeOutAt?: number; slot: number}> = ({text, appearAt, fadeOutAt, slot}) => {
+  const frame = useCurrentFrame();
+  const opIn = interpolate(frame, [appearAt, appearAt + 10], [0, 1], cl);
+  const opOut = fadeOutAt ? interpolate(frame, [fadeOutAt, fadeOutAt + 14], [1, 0], cl) : 1;
+  const op = Math.min(opIn, opOut);
+  const y = interpolate(frame, [appearAt, appearAt + 10], [16, 0], cl);
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        top: 64 + slot * 62,
+        left: 70,
+        background: ACCENT,
+        color: '#fff',
+        fontFamily: SERIF,
+        fontWeight: 700,
+        fontSize: 29,
+        letterSpacing: 1.5,
+        textTransform: 'uppercase',
+        padding: '9px 20px',
+        borderRadius: 4,
+        boxShadow: '0 6px 18px rgba(0,0,0,.45)',
+        opacity: op,
+        transform: `translateY(${y}px)`,
+        whiteSpace: 'nowrap',
+      }}
+    >
+      {text}
+    </div>
+  );
+};
+
+const Pin: React.FC<{x: number; y: number; label: string; color?: string; appearAt: number; fadeOutAt?: number}> = ({
+  x,
+  y,
+  label,
+  color = ACCENT,
+  appearAt,
+  fadeOutAt,
+}) => {
+  const frame = useCurrentFrame();
+  const opIn = interpolate(frame, [appearAt, appearAt + 10], [0, 1], cl);
+  const opOut = fadeOutAt ? interpolate(frame, [fadeOutAt, fadeOutAt + 14], [1, 0], cl) : 1;
+  const op = Math.min(opIn, opOut);
+  const pulse = 0.7 + 0.3 * Math.sin(frame / 6);
+  return (
+    <div style={{position: 'absolute', left: x, top: y, opacity: op, transform: 'translate(-50%,-50%)'}}>
+      <div style={{width: 14, height: 14, borderRadius: '50%', background: color, boxShadow: `0 0 0 ${6 * pulse}px ${color}59`, margin: '0 auto'}} />
+      <div
+        style={{
+          marginTop: 6,
+          background: CREAM,
+          color: '#20140f',
+          fontFamily: SERIF,
+          fontWeight: 700,
+          fontSize: 20,
+          letterSpacing: 1,
+          textTransform: 'uppercase',
+          padding: '3px 11px',
+          borderRadius: 3,
+          whiteSpace: 'nowrap',
+          boxShadow: '0 4px 10px rgba(0,0,0,.4)',
+        }}
+      >
+        {label}
+      </div>
+    </div>
+  );
+};
+
+const Route: React.FC<{x0: number; y0: number; x1: number; y1: number; appearAt: number; fadeOutAt?: number}> = ({
+  x0,
+  y0,
+  x1,
+  y1,
+  appearAt,
+  fadeOutAt,
+}) => {
+  const frame = useCurrentFrame();
+  const draw = interpolate(frame, [appearAt, appearAt + 36], [0, 1], {...cl, easing: Easing.out(Easing.cubic)});
+  const opOut = fadeOutAt ? interpolate(frame, [fadeOutAt, fadeOutAt + 14], [1, 0], cl) : 1;
+  return (
+    <line
+      x1={x0}
+      y1={y0}
+      x2={x0 + (x1 - x0) * draw}
+      y2={y0 + (y1 - y0) * draw}
+      stroke={CREAM}
+      strokeWidth={3}
+      strokeDasharray="2 10"
+      strokeLinecap="round"
+      opacity={0.85 * opOut}
+      style={{strokeDashoffset: -(frame % 24)}}
+    />
+  );
+};
+
+const ComparisonCard: React.FC<{
+  x: number;
+  y: number;
+  appearAt: number;
+  fadeOutAt?: number;
+  leftLabel: string;
+  leftColor: string;
+  leftText: string;
+  rightLabel: string;
+  rightColor: string;
+  rightText: string;
+}> = ({x, y, appearAt, fadeOutAt, leftLabel, leftColor, leftText, rightLabel, rightColor, rightText}) => {
+  const frame = useCurrentFrame();
+  const opIn = interpolate(frame, [appearAt, appearAt + 12], [0, 1], cl);
+  const opOut = fadeOutAt ? interpolate(frame, [fadeOutAt, fadeOutAt + 16], [1, 0], cl) : 1;
+  const op = Math.min(opIn, opOut);
+  const yOff = interpolate(frame, [appearAt, appearAt + 12], [16, 0], cl);
+  const chip = (label: string, color: string) => (
+    <span style={{background: color, color: '#fff', fontFamily: SERIF, fontWeight: 700, fontSize: 20, letterSpacing: 1, textTransform: 'uppercase', padding: '4px 12px', borderRadius: 4}}>
+      {label}
+    </span>
+  );
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        left: x,
+        top: y,
+        opacity: op,
+        transform: `translateY(${yOff}px)`,
+        background: CREAM,
+        borderRadius: 8,
+        padding: '16px 22px',
+        boxShadow: '0 10px 24px rgba(0,0,0,.45)',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 8,
+      }}
+    >
+      <div style={{display: 'flex', alignItems: 'center', gap: 10}}>
+        {chip(leftLabel, leftColor)}
+        <span style={{color: ACCENT, fontSize: 22, fontWeight: 700}}>→</span>
+        {chip(rightLabel, rightColor)}
+      </div>
+      <div style={{fontFamily: SERIF, fontSize: 21, color: '#20140f', display: 'flex', alignItems: 'center', gap: 10}}>
+        <span>{leftText}</span>
+        <span style={{color: ACCENT}}>→</span>
+        <span>{rightText}</span>
+      </div>
+    </div>
+  );
+};
+
+const Bocadillo: React.FC<{text: string; sub: string; x: number; y: number; appearAt: number; fadeOutAt?: number}> = ({
+  text,
+  sub,
+  x,
+  y,
+  appearAt,
+  fadeOutAt,
+}) => {
+  const frame = useCurrentFrame();
+  const opIn = interpolate(frame, [appearAt, appearAt + 14], [0, 1], cl);
+  const opOut = fadeOutAt ? interpolate(frame, [fadeOutAt, fadeOutAt + 16], [1, 0], cl) : 1;
+  const op = Math.min(opIn, opOut);
+  const scale = interpolate(frame, [appearAt, appearAt + 14], [0.85, 1], {...cl, easing: Easing.out(Easing.back(1.5))});
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        left: x,
+        top: y,
+        background: CREAM,
+        color: '#20140f',
+        padding: '14px 26px',
+        borderRadius: 10,
+        boxShadow: '0 10px 24px rgba(0,0,0,.5)',
+        opacity: op,
+        transform: `scale(${scale})`,
+        transformOrigin: 'bottom left',
+      }}
+    >
+      <div style={{fontFamily: SERIF, fontStyle: 'italic', fontWeight: 700, fontSize: 38}}>{text}</div>
+      <div style={{fontFamily: SERIF, fontSize: 19, opacity: 0.7, marginTop: 2}}>{sub}</div>
+      <div style={{position: 'absolute', left: 30, bottom: -14, width: 0, height: 0, borderLeft: '14px solid transparent', borderRight: '14px solid transparent', borderTop: `14px solid ${CREAM}`}} />
+    </div>
+  );
+};
+
+const BigNumber: React.FC<{n: string; sub: string; appearAt: number; fadeOutAt: number}> = ({n, sub, appearAt, fadeOutAt}) => {
+  const frame = useCurrentFrame();
+  const op = Math.min(interpolate(frame, [appearAt, appearAt + 12], [0, 1], cl), interpolate(frame, [fadeOutAt, fadeOutAt + 14], [1, 0], cl));
+  const scale = interpolate(frame, [appearAt, appearAt + 18], [0.8, 1], {...cl, easing: Easing.out(Easing.back(1.4))});
+  return (
+    <div style={{position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', opacity: op}}>
+      <div style={{fontFamily: SERIF, fontWeight: 700, fontSize: 320, color: CREAM, textShadow: '0 10px 40px rgba(0,0,0,.6)', transform: `scale(${scale})`, lineHeight: 1}}>{n}</div>
+      <div
+        style={{
+          marginTop: 10,
+          background: ACCENT,
+          color: '#fff',
+          fontFamily: SERIF,
+          fontWeight: 700,
+          fontSize: 32,
+          letterSpacing: 3,
+          textTransform: 'uppercase',
+          padding: '8px 24px',
+          borderRadius: 4,
+        }}
+      >
+        {sub}
+      </div>
+    </div>
+  );
+};
+
+const TitleCard: React.FC<{appearAt: number}> = ({appearAt}) => {
+  const frame = useCurrentFrame();
+  const op = interpolate(frame, [appearAt, appearAt + 16], [0, 1], cl);
+  const y = interpolate(frame, [appearAt, appearAt + 16], [26, 0], cl);
+  return (
+    <div style={{position: 'absolute', left: 70, bottom: 110, maxWidth: 1500}}>
+      <div
+        style={{
+          display: 'inline-block',
+          background: ACCENT,
+          color: '#fff',
+          fontFamily: SERIF,
+          fontWeight: 700,
+          fontSize: 27,
+          letterSpacing: 2,
+          textTransform: 'uppercase',
+          padding: '6px 16px',
+          marginBottom: 10,
+          opacity: op,
+        }}
+      >
+        Suajili venció a 120 lenguas y al inglés
+      </div>
+      <div
+        style={{
+          fontFamily: SERIF,
+          fontWeight: 700,
+          fontSize: 70,
+          lineHeight: 1.05,
+          color: CREAM,
+          textShadow: '0 4px 14px rgba(0,0,0,.6)',
+          opacity: op,
+          transform: `translateY(${y}px)`,
+        }}
+      >
+        El idioma que ganó la independencia
+      </div>
+    </div>
+  );
+};
+
+export const Video: React.FC = () => {
+  const frame = useCurrentFrame();
+
+  const geo = useMemo(() => {
+    const projection = geoMercator().fitExtent([[0, 0], [W, H]], AFRICA_BOX as GeoPermissibleObjects);
+    const gp = geoPath(projection);
+    const feats = (countries as any).features as any[];
+    const kept = feats.map((f) => ({name: f.properties.NAME as string, d: gp(f) || ''})).filter((p) => p.d);
+    const pt = (lon: number, lat: number) => projection([lon, lat])!;
+    return {
+      kept,
+      dar: pt(39.28, -6.8),
+      zanzibar: pt(39.19, -6.16),
+      kilwa: pt(39.5, -8.97),
+      mombasa: pt(39.66, -4.05),
+      nairobi: pt(36.82, -1.28),
+      lagos: pt(3.39, 6.45),
+      kinshasa: pt(15.3, -4.32),
+      tanzaniaCenter: pt(34.9, -6.4),
+      nyererePin: pt(39.0, -6.9),
+      sukuma: pt(33.0, -2.5),
+      chagga: pt(37.35, -3.35),
+      haya: pt(31.8, -1.3),
+    };
+  }, []);
+
+  // ---- Fases de color del territorio (por frase real, no por tiempo inventado) ----
+  const colonialIn = interpolate(frame, [fAt(17), fAt(17) + 24], [0, 1], cl); // neutro -> colonial (alemán, luego británico)
+  const independenceIn = interpolate(frame, [fAt(35), fAt(38) + 20], [0, 1], cl); // colonial -> verde (Nyerere)
+  const comparisonIn = interpolate(frame, [fAt(46), fAt(47) + 20], [0, 1], cl); // resalta vecinos en granate
+
+  // ---- Empuje/reencuadre de cámara: 5 posiciones reales a lo largo del vídeo ----
+  // 1) Apertura: plano general de África. 2) Costa suajili (causa 1). 3) Tanzania/Zanzíbar (causas 2-4).
+  // 4) Plano general de nuevo para comparar vecinos. 5) Cierre en Tanzania.
+  const seg = (a: number, b: number) => interpolate(frame, [a, b], [0, 1], {...cl, easing: Easing.inOut(Easing.cubic)});
+  const toCoast = seg(0, fAt(9) + 10);
+  const toColonial = seg(fEnd(16), fAt(17) + 30);
+  const pullBack = seg(fAt(45), fAt(46) + 10);
+  const toFinal = seg(fAt(51), fAt(52) + 20);
+
+  // combinamos las 4 transiciones en una única posición de cámara (último movimiento gana)
+  let camScale = 1, camX = 50, camY = 50;
+  const lerpCam = (p: number, scale: number, x: number, y: number) => {
+    camScale = camScale + (scale - camScale) * p;
+    camX = camX + (x - camX) * p;
+    camY = camY + (y - camY) * p;
+  };
+  lerpCam(toCoast, 1.7, (geo.kilwa[0] / W) * 100, (geo.kilwa[1] / H) * 100);
+  lerpCam(toColonial, 2.5, (geo.tanzaniaCenter[0] / W) * 100, (geo.tanzaniaCenter[1] / H) * 100);
+  lerpCam(pullBack, 1, 50, 48);
+  lerpCam(toFinal, 2.3, (geo.tanzaniaCenter[0] / W) * 100, (geo.tanzaniaCenter[1] / H) * 100);
+
+  // Deriva continua y muy suave: la cámara nunca queda pixel a pixel congelada,
+  // aunque no haya un empuje grande en ese tramo (regla: nada de pantalla fija).
+  const drift = 1 + 0.02 * Math.sin(frame / 70);
+  const driftX = camX + 1.3 * Math.sin(frame / 95);
+  const driftY = camY + 1.0 * Math.cos(frame / 110);
+
+  return (
+    <AbsoluteFill style={{background: SEA, overflow: 'hidden'}}>
+      <Audio src={staticFile('audio/mezcla_final.m4a')} />
+      <AbsoluteFill style={{transform: `scale(${camScale * drift})`, transformOrigin: `${driftX}% ${driftY}%`}}>
+        <svg width={W} height={H} style={{position: 'absolute', inset: 0}}>
+          {geo.kept.map((p) => {
+            const comparisonTarget = ['Kenya', 'Nigeria', 'Dem. Rep. Congo'].includes(p.name);
+            const isTanzania = p.name === 'Tanzania';
+            let fill = '#cdbfa0';
+            if (isTanzania) {
+              const colonial = `color-mix(in srgb, ${NEUTRAL}, ${COLONIAL} ${colonialIn * 100}%)`;
+              fill = `color-mix(in srgb, ${colonial}, ${PROTAGONIST} ${independenceIn * 100}%)`;
+            } else if (comparisonTarget) {
+              fill = `color-mix(in srgb, #cdbfa0, ${COLONIAL} ${comparisonIn * 100}%)`;
+            }
+            return <path key={p.name} d={p.d} fill={fill} stroke={CREAM} strokeWidth={2} />;
+          })}
+          <Route x0={geo.kilwa[0]} y0={geo.kilwa[1]} x1={geo.mombasa[0]} y1={geo.mombasa[1]} appearAt={fAt(11)} fadeOutAt={fAt(17)} />
+        </svg>
+
+        <Pin x={geo.kilwa[0]} y={geo.kilwa[1]} label="Kilwa" appearAt={fAt(11)} fadeOutAt={fAt(17)} />
+        <Pin x={geo.mombasa[0]} y={geo.mombasa[1]} label="Mombasa" appearAt={fAt(11) + 8} fadeOutAt={fAt(17)} />
+        <Pin x={geo.zanzibar[0]} y={geo.zanzibar[1]} label="Zanzíbar" appearAt={fAt(14)} fadeOutAt={fAt(22)} />
+        <Pin x={geo.zanzibar[0]} y={geo.zanzibar[1]} label="Zanzíbar" color={PROTAGONIST} appearAt={fAt(28)} fadeOutAt={fAt(35)} />
+        <Pin x={geo.dar[0]} y={geo.dar[1]} label="Tanzania" color={PROTAGONIST} appearAt={fAt(32)} />
+        <Pin x={geo.nyererePin[0]} y={geo.nyererePin[1]} label="Julius Nyerere" color={PROTAGONIST} appearAt={fAt(35)} fadeOutAt={fAt(42)} />
+        <Pin x={geo.sukuma[0]} y={geo.sukuma[1]} label="Sukuma" appearAt={fAt(39)} fadeOutAt={fAt(42)} />
+        <Pin x={geo.chagga[0]} y={geo.chagga[1]} label="Chagga" appearAt={fAt(39) + 10} fadeOutAt={fAt(42)} />
+        <Pin x={geo.haya[0]} y={geo.haya[1]} label="Haya" appearAt={fAt(39) + 20} fadeOutAt={fAt(42)} />
+
+        <Pin x={geo.nairobi[0]} y={geo.nairobi[1]} label="Kenia: inglés" color={COLONIAL} appearAt={fAt(47)} fadeOutAt={fAt(52)} />
+        <Pin x={geo.lagos[0]} y={geo.lagos[1]} label="Nigeria: inglés" color={COLONIAL} appearAt={fAt(48)} fadeOutAt={fAt(52)} />
+        <Pin x={geo.kinshasa[0]} y={geo.kinshasa[1]} label="RDC: francés" color={COLONIAL} appearAt={fAt(49)} fadeOutAt={fAt(52)} />
+      </AbsoluteFill>
+
+      <GrainTexture />
+      <Vignette />
+
+      <BigNumber n="120" sub="lenguas en un solo país" appearAt={fAt(1)} fadeOutAt={fEnd(2) + 14} />
+      <DataCard text="Y NINGUNA ES LA QUE LOS UNE" slot={0} appearAt={fAt(3)} fadeOutAt={fAt(5)} />
+      <DataCard text="TAMPOCO ES EL INGLÉS COLONIAL" slot={0} appearAt={fAt(5)} fadeOutAt={fAt(7)} />
+      <Pin x={geo.tanzaniaCenter[0]} y={geo.tanzaniaCenter[1]} label="Tanzania" appearAt={fAt(7)} fadeOutAt={fAt(9)} />
+      <Bocadillo text="Jambo!" sub="suajili" x={1300} y={640} appearAt={fAt(8)} fadeOutAt={fAt(10)} />
+
+      <DataCard text="+1000 AÑOS DE COMERCIO COSTERO" slot={0} appearAt={fAt(10)} fadeOutAt={fAt(17)} />
+      <DataCard text="1885: ÁFRICA ORIENTAL ALEMANA" slot={0} appearAt={fAt(17)} fadeOutAt={fAt(22)} />
+      <DataCard text="NINGÚN FUNCIONARIO HABLABA LAS LENGUAS LOCALES" slot={1} appearAt={fAt(19)} fadeOutAt={fAt(22)} />
+      <DataCard text="1919: PASA A GRAN BRETAÑA" slot={0} appearAt={fAt(22)} fadeOutAt={fAt(28)} />
+      <ComparisonCard
+        x={70}
+        y={150}
+        appearAt={fAt(24)}
+        fadeOutAt={fAt(28)}
+        leftLabel="ÉLITE"
+        leftColor={COLONIAL}
+        leftText="habla inglés"
+        rightLabel="PUEBLO"
+        rightColor={PROTAGONIST}
+        rightText="habla suajili"
+      />
+      <DataCard text="1964: NACE TANZANIA" slot={0} appearAt={fAt(31)} fadeOutAt={fAt(35)} />
+      <DataCard text="PRESIDENTE: JULIUS NYERERE" slot={0} appearAt={fAt(35)} fadeOutAt={fAt(38)} />
+      <ComparisonCard
+        x={70}
+        y={150}
+        appearAt={fAt(40)}
+        fadeOutAt={fAt(42)}
+        leftLabel="DE NADIE"
+        leftColor={COLONIAL}
+        leftText="ninguna etnia grande"
+        rightLabel="DE TODOS"
+        rightColor={PROTAGONIST}
+        rightText="suajili para el país"
+      />
+      <DataCard text="SIASA NI KISWAHILI — 1961" slot={0} appearAt={fAt(42)} fadeOutAt={fAt(44)} />
+      <DataCard text="90%+ HABLA SUAJILI" slot={0} appearAt={fAt(44)} fadeOutAt={fAt(52)} />
+      <DataCard text="MENOS DE 1/6 DOMINA EL INGLÉS" slot={1} appearAt={fAt(45)} fadeOutAt={fAt(52)} />
+
+      <TitleCard appearAt={fAt(52)} />
+    </AbsoluteFill>
+  );
+};
