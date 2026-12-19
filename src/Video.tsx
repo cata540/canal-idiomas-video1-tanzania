@@ -16,6 +16,17 @@ const COLONIAL = '#b9892e';
 const PROTAGONIST = '#2f6b4f';
 const ACCENT = '#d94e2a';
 const CREAM = '#f3ecd9';
+// La competencia ("Por Que Se Habla Asi") no deja el resto del continente en un beige plano:
+// cada pais vecino tiene su propio color saturado (granate, azul, verde oscuro...), asi el mapa
+// nunca se queda como un lienzo vacio alrededor del pais protagonista durante los 30s+ de un
+// bloque de guion. Paleta de fondo (nunca tan saturada como PROTAGONIST/COLONIAL, para que
+// Tanzania y los paises resaltados sigan destacando).
+const BG_PALETTE = ['#7c3f52', '#355070', '#4a6b4f', '#6b4a2f', '#5a4a6b', '#3f5f5a'];
+const hashColor = (name: string) => {
+  let h = 0;
+  for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
+  return BG_PALETTE[h % BG_PALETTE.length];
+};
 
 const box = (x0: number, y0: number, x1: number, y1: number) => ({
   type: 'Polygon' as const,
@@ -884,7 +895,7 @@ export const Video: React.FC = () => {
           {geo.kept.map((p) => {
             const comparisonTarget = ['Kenya', 'Nigeria', 'Dem. Rep. Congo'].includes(p.name);
             const isTanzania = p.name === 'Tanzania';
-            let fill = '#cdbfa0';
+            let fill = hashColor(p.name);
             if (isTanzania) {
               const colonial = `color-mix(in srgb, ${NEUTRAL}, ${COLONIAL} ${colonialIn * 100}%)`;
               fill = `color-mix(in srgb, ${colonial}, ${PROTAGONIST} ${independenceIn * 100}%)`;
