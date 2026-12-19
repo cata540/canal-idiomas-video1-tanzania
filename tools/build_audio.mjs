@@ -87,12 +87,16 @@ function writeWav(file, nSamples, producer) {
 }
 writeWav(path.join(A, 'music.wav'), N, musicBlock);
 
-// 3) mezcla: voz a -19 LUFS, música de fondo bien por debajo con ducking.
-const VOICE_LUFS = -19, MUSIC_LUFS = -30, MASTER_LUFS = -16;
+// 3) mezcla: voz a -19 LUFS, música de fondo bien por debajo con ducking real.
+// Medido con earshot (18-dic): la mezcla anterior daba -16 LUFS CONSTANTE durante los 6 min enteros
+// (LRA 1.7, ningun tramo baja cuando habla la voz) -> la musica tapaba la voz todo el rato.
+// Fix: música bastante más baja de base (-38 LUFS, no -30) y side-chain mucho más agresivo
+// (threshold más bajo = dispara con cualquier voz, ratio alto = la hunde de verdad al hablar).
+const VOICE_LUFS = -19, MUSIC_LUFS = -38, MASTER_LUFS = -16;
 const premix = [
   `[0:a]loudnorm=I=${VOICE_LUFS}:TP=-2:LRA=7,asplit=2[nar][key]`,
-  `[1:a]highpass=f=120,loudnorm=I=${MUSIC_LUFS}:TP=-4:LRA=7[mus]`,
-  '[mus][key]sidechaincompress=threshold=0.04:ratio=2.5:attack=40:release=700:makeup=1[duck]',
+  `[1:a]highpass=f=150,loudnorm=I=${MUSIC_LUFS}:TP=-6:LRA=7[mus]`,
+  '[mus][key]sidechaincompress=threshold=0.008:ratio=8:attack=25:release=400:makeup=1[duck]',
   '[nar][duck]amix=inputs=2:normalize=0:duration=longest,alimiter=limit=0.95[out]',
 ].join(';');
 const outFile = path.join(ROOT, 'public', 'audio', 'mezcla_final.m4a');
