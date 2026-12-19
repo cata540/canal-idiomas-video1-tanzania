@@ -900,7 +900,11 @@ export const Video: React.FC = () => {
               const colonial = `color-mix(in srgb, ${NEUTRAL}, ${COLONIAL} ${colonialIn * 100}%)`;
               fill = `color-mix(in srgb, ${colonial}, ${PROTAGONIST} ${independenceIn * 100}%)`;
             } else if (comparisonTarget) {
-              fill = `color-mix(in srgb, #cdbfa0, ${COLONIAL} ${comparisonIn * 100}%)`;
+              {/* Antes color-mix partia de #cdbfa0 (beige plano viejo), no de su propio hashColor:
+                  como RD Congo es enorme, se veia una mancha beige gigante tapando el color nuevo
+                  durante los 285s previos a la comparacion final (visto en fotograma real t=95s,
+                  full_95.png: region tan sin relacion con ningun color de BG_PALETTE). */}
+              fill = `color-mix(in srgb, ${hashColor(p.name)}, ${COLONIAL} ${comparisonIn * 100}%)`;
             }
             return <path key={p.name} d={p.d} fill={fill} stroke={CREAM} strokeWidth={2} />;
           })}
