@@ -12,7 +12,7 @@ const {fontFamily: SERIF} = loadSerif('normal', {weights: ['600', '700']});
 // territorio protagonista en verde, acentos en naranja/rojo para etiquetas.
 const SEA = '#1b2a4a';
 const NEUTRAL = '#8a7f63';
-const COLONIAL = '#8c1d2c';
+const COLONIAL = '#b9892e';
 const PROTAGONIST = '#2f6b4f';
 const ACCENT = '#d94e2a';
 const CREAM = '#f3ecd9';
