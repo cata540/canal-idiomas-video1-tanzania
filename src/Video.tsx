@@ -936,35 +936,40 @@ export const Video: React.FC = () => {
             Zanzibar cae en x=2046px, fuera de los 1920px del encuadre -- ningun anclaje de CSS
             arregla un punto que esta literalmente fuera de pantalla, visto con la proyeccion real). */}
         <Pin x={geo.zanzibar[0]} y={geo.zanzibar[1]} label="Zanzíbar" appearAt={fAt(14)} fadeOutAt={fEnd(16)} anchor="left" />
+        {/* Tramo costero (10-17): antes solo una ruta fija Kilwa-Mombasa durante 5 tarjetas
+            seguidas ("pantallas vacias, no hay puntos largos sincronizados" - usuario, 20-dic).
+            Una red nueva por tarjeta, siempre con conexiones largas de punta a punta de la costa. */}
+        <NetworkWeb points={[geo.dar, geo.kilwa, geo.dodoma]} links={[[0, 1], [0, 2]]} appearAt={fAt(10)} fadeOutAt={fAt(12)} />
+        <NetworkWeb points={[geo.kilwa, geo.mombasa, geo.tabora]} links={[[0, 1], [0, 2]]} appearAt={fAt(12)} fadeOutAt={fAt(14)} />
+        <NetworkWeb points={[geo.zanzibar, geo.dar, geo.mombasa]} links={[[0, 1], [1, 2]]} appearAt={fAt(14)} fadeOutAt={fAt(15)} />
+        <NetworkWeb points={[geo.zanzibar, geo.kilwa, geo.mombasa, geo.dar]} links={[[0, 1], [0, 2], [0, 3]]} appearAt={fAt(15)} fadeOutAt={fAt(16)} />
+        <NetworkWeb points={[geo.mombasa, geo.zanzibar, geo.dodoma]} links={[[0, 1], [1, 2]]} appearAt={fAt(16)} fadeOutAt={fAt(17)} />
 
-        {/* Antes esto era UNA sola red fija de fAt(17) a fAt(44): 176s (casi 3 min) sin cambiar
-            nada ("esa mierda de lineas no se mueven segun el guion" - usuario, 19-dic). Partida
-            en 4 redes distintas que nacen y mueren con cada bloque real de la narracion, para que
-            el contenido cambie de verdad a mitad de escena, no solo la camara. */}
-        <NetworkWeb
-          points={[geo.dar, geo.zanzibar, geo.dodoma, geo.tabora]}
-          links={[[0, 1], [0, 2], [2, 3]]}
-          appearAt={fAt(17)}
-          fadeOutAt={fAt(22)}
-        />
-        <NetworkWeb
-          points={[geo.dar, geo.zanzibar, geo.dodoma, geo.tabora, geo.arusha]}
-          links={[[0, 1], [0, 2], [2, 3], [2, 4]]}
-          appearAt={fAt(22)}
-          fadeOutAt={fAt(28)}
-        />
-        <NetworkWeb
-          points={[geo.dar, geo.zanzibar, geo.dodoma, geo.mbeya]}
-          links={[[0, 1], [0, 2], [2, 3]]}
-          appearAt={fAt(28)}
-          fadeOutAt={fAt(35)}
-        />
-        <NetworkWeb
-          points={[geo.dar, geo.dodoma, geo.sukuma, geo.chagga, geo.haya]}
-          links={[[0, 1], [1, 2], [1, 3], [1, 4]]}
-          appearAt={fAt(35)}
-          fadeOutAt={fAt(44)}
-        />
+        {/* 4 bloques de 5-7 frases cada uno (hasta 54s SIN que la red cambiara) seguia sin bastar
+            ("no hay los puntos esos largos de sitio a sitio sincronizados con el guion" - usuario,
+            20-dic, tras la primera division en 4). Una red NUEVA por cada frase/tarjeta real (como
+            hace la competencia: la linea punteada crece o salta de sitio en cada beat del guion),
+            siempre con al menos una conexion larga de punta a punta del pais, nunca el mismo trazado
+            quieto mientras el cartel de arriba va cambiando de texto por debajo. */}
+        <NetworkWeb points={[geo.dar, geo.tabora, geo.mbeya]} links={[[0, 1], [1, 2]]} appearAt={fAt(17)} fadeOutAt={fAt(18)} />
+        <NetworkWeb points={[geo.tabora, geo.mbeya, geo.dodoma]} links={[[0, 1], [0, 2]]} appearAt={fAt(18)} fadeOutAt={fAt(19)} />
+        <NetworkWeb points={[geo.dodoma, geo.arusha, geo.dar]} links={[[0, 1], [0, 2]]} appearAt={fAt(19)} fadeOutAt={fAt(20)} />
+        <NetworkWeb points={[geo.dar, geo.zanzibar, geo.mombasa]} links={[[0, 1], [1, 2]]} appearAt={fAt(20)} fadeOutAt={fAt(21)} />
+        <NetworkWeb points={[geo.arusha, geo.tabora, geo.dar]} links={[[0, 1], [1, 2]]} appearAt={fAt(21)} fadeOutAt={fAt(22)} />
+        <NetworkWeb points={[geo.dar, geo.zanzibar, geo.tabora, geo.mbeya]} links={[[0, 1], [0, 2], [2, 3]]} appearAt={fAt(22)} fadeOutAt={fAt(24)} />
+        <NetworkWeb points={[geo.mbeya, geo.dodoma, geo.arusha]} links={[[0, 1], [1, 2]]} appearAt={fAt(25)} fadeOutAt={fAt(26)} />
+        <NetworkWeb points={[geo.sukuma, geo.tabora, geo.mbeya]} links={[[0, 1], [1, 2]]} appearAt={fAt(26)} fadeOutAt={fAt(27)} />
+        <NetworkWeb points={[geo.dar, geo.zanzibar, geo.dodoma]} links={[[0, 1], [0, 2]]} appearAt={fAt(27)} fadeOutAt={fAt(28)} />
+        <NetworkWeb points={[geo.zanzibar, geo.dar, geo.tabora, geo.sukuma]} links={[[0, 1], [1, 2], [2, 3]]} appearAt={fAt(28)} fadeOutAt={fAt(30)} />
+        <NetworkWeb points={[geo.zanzibar, geo.mombasa, geo.dar]} links={[[0, 1], [0, 2]]} appearAt={fAt(30)} fadeOutAt={fAt(31)} />
+        <NetworkWeb points={[geo.dar, geo.dodoma, geo.arusha]} links={[[0, 1], [1, 2]]} appearAt={fAt(31)} fadeOutAt={fAt(33)} />
+        <NetworkWeb points={[geo.dodoma, geo.tabora, geo.mbeya]} links={[[0, 1], [1, 2]]} appearAt={fAt(33)} fadeOutAt={fAt(34)} />
+        <NetworkWeb points={[geo.dar, geo.sukuma, geo.chagga]} links={[[0, 1], [1, 2]]} appearAt={fAt(34)} fadeOutAt={fAt(35)} />
+        <NetworkWeb points={[geo.dar, geo.haya, geo.chagga, geo.sukuma]} links={[[0, 1], [0, 2], [0, 3]]} appearAt={fAt(35)} fadeOutAt={fAt(36)} />
+        <NetworkWeb points={[geo.dodoma, geo.mbeya, geo.tabora]} links={[[0, 1], [0, 2]]} appearAt={fAt(36)} fadeOutAt={fAt(38)} />
+        <NetworkWeb points={[geo.dar, geo.sukuma, geo.haya, geo.chagga, geo.arusha]} links={[[0, 1], [1, 2], [0, 3], [3, 4]]} appearAt={fAt(38)} fadeOutAt={fAt(40)} />
+        <NetworkWeb points={[geo.dar, geo.zanzibar, geo.dodoma, geo.tabora]} links={[[0, 1], [0, 2], [2, 3]]} appearAt={fAt(40)} fadeOutAt={fAt(42)} />
+        <NetworkWeb points={[geo.dodoma, geo.arusha, geo.mbeya, geo.sukuma]} links={[[0, 1], [0, 2], [0, 3]]} appearAt={fAt(42)} fadeOutAt={fAt(44)} />
         <Pin x={geo.zanzibar[0]} y={geo.zanzibar[1]} label="Zanzíbar" color={PROTAGONIST} appearAt={fAt(28)} fadeOutAt={fAt(32)} anchor="left" />
         {/* Sin fadeOutAt se quedaba para siempre y chocaba con "Julius Nyerere" (mismo punto
             geografico, Dar es Salaam) en cuanto ese pin aparecia en fAt(35): se leia "JULIUS
