@@ -685,9 +685,16 @@ export const Video: React.FC = () => {
   lerpCam(pushNyerereFrame, 4.6, tzX, tzY);
   lerpCam(pushNyerereMid, 4.8, tzX + 1.5, tzY - 1.2);
   lerpCam(pullBack, 1.8, 50, 48);
-  lerpCam(pushKenya, 2.4, (geo.nairobi[0] / W) * 100, (geo.nairobi[1] / H) * 100);
-  lerpCam(pushNigeria, 2.1, (geo.lagos[0] / W) * 100, (geo.lagos[1] / H) * 100);
-  lerpCam(pushDRC, 2.2, (geo.kinshasa[0] / W) * 100, (geo.kinshasa[1] / H) * 100);
+  // Centro desplazado hacia el pais vecino pero sin llegar a su punto exacto: a ese zoom la
+  // etiqueta (mas ancha que el punto) se salia del encuadre por el lado (visto en fotograma
+  // de prueba: "NIGERIA"/"TANZANIA" cortadas contra el borde). Blend 65/35 con el centro de
+  // Tanzania deja margen real a ambos lados.
+  const nairobiX = (geo.nairobi[0] / W) * 100, nairobiY = (geo.nairobi[1] / H) * 100;
+  const lagosX = (geo.lagos[0] / W) * 100, lagosY = (geo.lagos[1] / H) * 100;
+  const kinshasaX = (geo.kinshasa[0] / W) * 100, kinshasaY = (geo.kinshasa[1] / H) * 100;
+  lerpCam(pushKenya, 2.1, nairobiX * 0.65 + tzX * 0.35, nairobiY * 0.65 + tzY * 0.35);
+  lerpCam(pushNigeria, 1.8, lagosX * 0.65 + tzX * 0.35, lagosY * 0.65 + tzY * 0.35);
+  lerpCam(pushDRC, 1.9, kinshasaX * 0.65 + tzX * 0.35, kinshasaY * 0.65 + tzY * 0.35);
   lerpCam(toFinal, 4.4, tzX, tzY);
   lerpCam(pushCloseOut, 4.8, tzX - 0.8, tzY + 0.6);
 
@@ -697,8 +704,8 @@ export const Video: React.FC = () => {
   // fotogramas reales con 14s de diferencia la posicion no se movia ni un pixel. Subida de
   // verdad para que se note en cualquier plano, con periodo mas corto para que se perciba
   // dentro de la duracion tipica de un plano (8-12s), no solo en un ciclo de 20s+.
-  const drift = 1 + 0.06 * Math.sin(frame / 50);
-  const driftX = camX + 5 * Math.sin(frame / 65);
+  const drift = 1 + 0.05 * Math.sin(frame / 50);
+  const driftX = camX + 3.5 * Math.sin(frame / 65);
   const driftY = camY + 3.5 * Math.cos(frame / 78);
 
   return (
