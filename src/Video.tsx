@@ -167,16 +167,21 @@ const Pin: React.FC<{x: number; y: number; label: string; color?: string; appear
   const opOut = fadeOutAt ? interpolate(frame, [fadeOutAt, fadeOutAt + 14], [1, 0], cl) : 1;
   const op = Math.min(opIn, opOut);
   const pulse = 0.7 + 0.3 * Math.sin(frame / 6);
-  // anchor="left": la etiqueta crece hacia la izquierda del punto en vez de quedar centrada.
-  // Pines cerca del borde derecho del encuadre en los planos cerrados (Zanzibar, Nyerere) se
-  // cortaban contra el borde (visto en fotograma real f_118/f_230 del render out_final14).
-  const tx = anchor === 'left' ? '-88%' : '-50%';
+  // anchor="left": el PUNTO se queda en su coordenada real, pero la etiqueta (que es lo ancho)
+  // ancla su borde DERECHO justo en el punto y crece hacia la izquierda, en vez de quedar
+  // centrada sobre el punto. Arreglo real: antes (centrado, o un -88% insuficiente del wrapper
+  // conjunto) la palabra "ZANZÍBAR"/"JULIUS NYERERE" seguia tocando el borde derecho del encuadre
+  // en los planos cerrados (visto en fotograma real out_final14, frame 3540/6900 ya con -88%).
+  const labelTx = anchor === 'left' ? 'calc(-100% + 7px)' : '-50%';
   return (
-    <div style={{position: 'absolute', left: x, top: y, opacity: op, transform: `translate(${tx},-50%)`}}>
-      <div style={{width: 14, height: 14, borderRadius: '50%', background: color, boxShadow: `0 0 0 ${6 * pulse}px ${color}59`, margin: '0 auto'}} />
+    <div style={{position: 'absolute', left: x, top: y, opacity: op}}>
+      <div style={{position: 'absolute', left: 0, top: 0, width: 14, height: 14, borderRadius: '50%', background: color, boxShadow: `0 0 0 ${6 * pulse}px ${color}59`, transform: 'translate(-50%,-50%)'}} />
       <div
         style={{
-          marginTop: 6,
+          position: 'absolute',
+          left: 0,
+          top: 13,
+          transform: `translateX(${labelTx})`,
           background: CREAM,
           color: '#20140f',
           fontFamily: SERIF,
