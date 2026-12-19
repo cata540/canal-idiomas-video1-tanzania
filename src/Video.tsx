@@ -693,7 +693,7 @@ export const Video: React.FC = () => {
           appearAt={fAt(17)}
           fadeOutAt={fAt(44)}
         />
-        <Pin x={geo.zanzibar[0]} y={geo.zanzibar[1]} label="Zanzíbar" color={PROTAGONIST} appearAt={fAt(28)} fadeOutAt={fAt(35)} />
+        <Pin x={geo.zanzibar[0]} y={geo.zanzibar[1]} label="Zanzíbar" color={PROTAGONIST} appearAt={fAt(28)} fadeOutAt={fAt(32)} />
         <Pin x={geo.dar[0]} y={geo.dar[1]} label="Tanzania" color={PROTAGONIST} appearAt={fAt(32)} />
         <Pin x={geo.nyererePin[0]} y={geo.nyererePin[1]} label="Julius Nyerere" color={PROTAGONIST} appearAt={fAt(35)} fadeOutAt={fAt(42)} />
         <Pin x={geo.sukuma[0]} y={geo.sukuma[1]} label="Sukuma" appearAt={fAt(39)} fadeOutAt={fAt(42)} />
@@ -833,7 +833,7 @@ export const Video: React.FC = () => {
         rightColor={PROTAGONIST}
         rightText="lengua propia"
       />
-      <DataCard text="HOY: UN COLONO PEDIRÁ PERDÓN EN SUAJILI" slot={0} appearAt={fAt(51)} fadeOutAt={fAt(52)} />
+      <DataCard text="HOY: UN COLONO PEDIRÁ PERDÓN EN SUAJILI" slot={2} appearAt={fAt(51)} fadeOutAt={fAt(52)} />
 
       <DataCard text="LA SEMANA QUE VIENE: OTRA LENGUA QUE SOBREVIVIÓ" slot={0} appearAt={fAt(52)} fadeOutAt={fAt(53)} />
       <DataCard text="¿CONOCÍAS LA HISTORIA DEL SUAJILI?" slot={0} appearAt={fAt(53)} fadeOutAt={fAt(54)} />
