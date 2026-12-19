@@ -830,7 +830,13 @@ export const Video: React.FC = () => {
   // deja medio continente vacio alrededor del pais protagonista. Para que Tanzania/la costa llenen
   // de verdad la pantalla (como hace la competencia) hace falta bastante mas zoom en los planos
   // cercanos; solo los planos de comparacion con varios vecinos a la vez se quedan mas abiertos.
-  lerpCam(hookPush1, 2.2, 50 + (kilwaX - 50) * 0.35, 50 + (kilwaY - 50) * 0.35);
+  {/* Antes el destino de hookPush1 se calculaba sobre Kilwa*0.35 (quedaba en ~59%, muy cerca del
+      centro real del encuadre, que es RD Congo): como el "120" se queda en pantalla mucho mas
+      tiempo que lo que dura este empuje (manteniendo esta posicion durante toda su "espera" hasta
+      hookPush2), el titulo se leia sobre Congo, no sobre Tanzania (visto en fotograma real
+      d_50.png, identico antes y despues del primer intento de centrar la camara inicial: el
+      "hold" posterior a hookPush1 borraba ese ajuste). Destino ligado de verdad a Tanzania. */}
+  lerpCam(hookPush1, 2.2, 50 + (initTzX - 50) * 0.85, 50 + (initTzY - 50) * 0.85);
   lerpCam(hookPush2, 3.0, 50 + (kilwaX - 50) * 0.7, 50 + (kilwaY - 50) * 0.7);
   lerpCam(hookPush3, 3.8, kilwaX, kilwaY);
   lerpCam(pushMombasa, 3.6, mombasaX, mombasaY);
