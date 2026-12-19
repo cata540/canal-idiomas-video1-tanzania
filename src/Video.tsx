@@ -587,6 +587,136 @@ const PersonGrid: React.FC<{
   );
 };
 
+// Balanza de iconos: dos platillos con icono-personas, estilo "Roma vs vascones" de la competencia.
+// La propia balanza se inclina hacia el lado con mas iconos (fisica real, no solo decorativa).
+const BalanceScale: React.FC<{
+  title: string;
+  x: number;
+  y: number;
+  appearAt: number;
+  fadeOutAt?: number;
+  leftLabel: string;
+  leftColor: string;
+  leftCount: number;
+  rightLabel: string;
+  rightColor: string;
+  rightCount: number;
+}> = ({title, x, y, appearAt, fadeOutAt, leftLabel, leftColor, leftCount, rightLabel, rightColor, rightCount}) => {
+  const frame = useCurrentFrame();
+  const opIn = interpolate(frame, [appearAt, appearAt + 14], [0, 1], cl);
+  const opOut = fadeOutAt ? interpolate(frame, [fadeOutAt, fadeOutAt + 16], [1, 0], cl) : 1;
+  const op = Math.min(opIn, opOut);
+  const settle = interpolate(frame, [appearAt + 10, appearAt + 50], [0, 1], {...cl, easing: Easing.out(Easing.cubic)});
+  const diff = leftCount - rightCount;
+  const norm = Math.max(-1, Math.min(1, diff / Math.max(leftCount, rightCount, 1)));
+  const tiltDeg = norm * 9 * settle; // positivo = izquierda pesa mas
+  const beamW = 250;
+  const dotGrid = (n: number, color: string) => (
+    <div style={{display: 'flex', flexWrap: 'wrap', width: 66, gap: 3, justifyContent: 'center'}}>
+      {Array.from({length: n}).map((_, i) => (
+        <div key={i} style={{width: 10, height: 10, borderRadius: '50% 50% 45% 45%', background: color}} />
+      ))}
+    </div>
+  );
+  return (
+    <div style={{position: 'absolute', left: x, top: y, opacity: op, width: 430}}>
+      <div style={{background: '#141a24', borderRadius: 10, padding: '20px 24px 24px', boxShadow: '0 12px 34px rgba(0,0,0,.55)'}}>
+        <div style={{fontFamily: SERIF, fontWeight: 700, fontSize: 17, color: CREAM, marginBottom: 20, letterSpacing: 0.5, textAlign: 'center'}}>
+          {title}
+        </div>
+        <div style={{position: 'relative', height: 142, display: 'flex', justifyContent: 'center'}}>
+          <div
+            style={{
+              position: 'absolute',
+              bottom: 0,
+              left: '50%',
+              transform: 'translateX(-50%)',
+              width: 0,
+              height: 0,
+              borderLeft: '15px solid transparent',
+              borderRight: '15px solid transparent',
+              borderBottom: '42px solid #3a4454',
+            }}
+          />
+          <div
+            style={{
+              position: 'absolute',
+              bottom: 40,
+              left: '50%',
+              width: beamW,
+              height: 5,
+              background: '#8a94a6',
+              borderRadius: 3,
+              transformOrigin: 'center',
+              transform: `translateX(-50%) rotate(${-tiltDeg}deg)`,
+            }}
+          />
+          <div
+            style={{
+              position: 'absolute',
+              bottom: 40,
+              left: `calc(50% - ${beamW / 2}px)`,
+              transform: `translateY(${tiltDeg * 2.6}px)`,
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+            }}
+          >
+            <div style={{width: 1, height: 32, background: '#8a94a6'}} />
+            <div
+              style={{
+                minWidth: 78,
+                minHeight: 48,
+                background: '#1d2531',
+                border: `2px solid ${leftColor}`,
+                borderRadius: '0 0 28px 28px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                padding: '7px 5px',
+              }}
+            >
+              {dotGrid(leftCount, leftColor)}
+            </div>
+          </div>
+          <div
+            style={{
+              position: 'absolute',
+              bottom: 40,
+              left: `calc(50% + ${beamW / 2}px)`,
+              transform: `translateX(-100%) translateY(${-tiltDeg * 2.6}px)`,
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+            }}
+          >
+            <div style={{width: 1, height: 32, background: '#8a94a6'}} />
+            <div
+              style={{
+                minWidth: 78,
+                minHeight: 48,
+                background: '#1d2531',
+                border: `2px solid ${rightColor}`,
+                borderRadius: '0 0 28px 28px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                padding: '7px 5px',
+              }}
+            >
+              {dotGrid(rightCount, rightColor)}
+            </div>
+          </div>
+        </div>
+        <div style={{display: 'flex', justifyContent: 'space-between', marginTop: 6}}>
+          <span style={{fontFamily: SERIF, fontWeight: 700, fontSize: 15, color: leftColor}}>{leftLabel}</span>
+          <span style={{fontFamily: SERIF, fontWeight: 700, fontSize: 15, color: rightColor}}>{rightLabel}</span>
+        </div>
+      </div>
+    </div>
+  );
+};
+
 export const Video: React.FC = () => {
   const frame = useCurrentFrame();
 
@@ -721,10 +851,26 @@ export const Video: React.FC = () => {
   const driftX = camX + 3.5 * Math.sin(frame / 65);
   const driftY = camY + 2.0 * Math.cos(frame / 78);
 
+  // Desenfoque de profundidad de campo detras de la balanza (id24-25), como en el fotograma
+  // real de la competencia (frame_0033 de "Por Que Se Habla Asi"): el mapa queda borroso de
+  // fondo y el icono-grafico en primer plano se ve nitido, no es parte del mismo plano 2D.
+  const mapBlur = interpolate(
+    frame,
+    [fAt(24) - 10, fAt(24) + 10, fAt(25) - 10, fAt(25) + 10],
+    [0, 7, 7, 0],
+    cl
+  );
+
   return (
     <AbsoluteFill style={{background: SEA, overflow: 'hidden'}}>
       <Audio src={staticFile('audio/mezcla_final.m4a')} />
-      <AbsoluteFill style={{transform: `scale(${camScale * drift})`, transformOrigin: `${driftX}% ${driftY}%`}}>
+      <AbsoluteFill
+        style={{
+          transform: `scale(${camScale * drift})`,
+          transformOrigin: `${driftX}% ${driftY}%`,
+          filter: `blur(${mapBlur}px)`,
+        }}
+      >
         <svg width={W} height={H} style={{position: 'absolute', inset: 0}}>
           {geo.kept.map((p) => {
             const comparisonTarget = ['Kenya', 'Nigeria', 'Dem. Rep. Congo'].includes(p.name);
@@ -811,20 +957,31 @@ export const Video: React.FC = () => {
       <DataCard text="NINGÚN FUNCIONARIO HABLABA LAS LENGUAS LOCALES" slot={0} appearAt={fAt(18)} fadeOutAt={fAt(19)} />
       <DataCard text="SOLUCIÓN: SUAJILI PARA GOBERNAR, NO ALEMÁN" slot={0} appearAt={fAt(19)} fadeOutAt={fAt(20)} />
       <DataCard text="NO ENSEÑAN ALEMÁN: ENSEÑAN SUAJILI A SUS FUNCIONARIOS" slot={0} appearAt={fAt(20)} fadeOutAt={fAt(21)} />
+      <PersonGrid
+        title="FUNCIONARIOS ALEMANES QUE APRENDEN SUAJILI"
+        total={12}
+        filled={12}
+        color={COLONIAL}
+        x={1330}
+        y={740}
+        appearAt={fAt(20) + 10}
+        fadeOutAt={fAt(21)}
+      />
       <DataCard text="SUSCRÍBETE SI TE GUSTAN ESTAS HISTORIAS" slot={0} appearAt={fAt(21)} fadeOutAt={fAt(22)} />
       <YearBadge year="1919" appearAt={fAt(22)} fadeOutAt={fAt(28)} />
       <DataCard text="1919: PASA A GRAN BRETAÑA" slot={0} appearAt={fAt(22)} fadeOutAt={fAt(24)} />
-      <ComparisonCard
-        x={70}
-        y={150}
+      <BalanceScale
+        title="GRAN BRETAÑA: ¿INGLÉS O SUAJILI?"
+        x={745}
+        y={130}
         appearAt={fAt(24)}
         fadeOutAt={fAt(25)}
-        leftLabel="ÉLITE"
+        leftLabel="ÉLITE: INGLÉS"
         leftColor={COLONIAL}
-        leftText="habla inglés"
-        rightLabel="PUEBLO"
+        leftCount={3}
+        rightLabel="PUEBLO: SUAJILI"
         rightColor={PROTAGONIST}
-        rightText="habla suajili"
+        rightCount={15}
       />
       <DataCard text="MISMO PROBLEMA QUE LOS ALEMANES" slot={0} appearAt={fAt(25)} fadeOutAt={fAt(26)} />
       <DataCard text="DOS GENERACIONES CRECEN HABLANDO SUAJILI" slot={0} appearAt={fAt(26)} fadeOutAt={fAt(27)} />
