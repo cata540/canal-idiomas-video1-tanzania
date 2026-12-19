@@ -692,10 +692,14 @@ export const Video: React.FC = () => {
   const nairobiX = (geo.nairobi[0] / W) * 100, nairobiY = (geo.nairobi[1] / H) * 100;
   const lagosX = (geo.lagos[0] / W) * 100, lagosY = (geo.lagos[1] / H) * 100;
   const kinshasaX = (geo.kinshasa[0] / W) * 100, kinshasaY = (geo.kinshasa[1] / H) * 100;
-  lerpCam(pushKenya, 2.1, nairobiX * 0.65 + tzX * 0.35, nairobiY * 0.65 + tzY * 0.35);
-  lerpCam(pushNigeria, 1.8, lagosX * 0.65 + tzX * 0.35, lagosY * 0.65 + tzY * 0.35);
-  lerpCam(pushDRC, 1.9, kinshasaX * 0.65 + tzX * 0.35, kinshasaY * 0.65 + tzY * 0.35);
-  lerpCam(toFinal, 4.4, tzX, tzY);
+  // d_9300 (frame dentro del hold de pushNigeria) seguia cortando "KENIA"/"TANZANIA" por la
+  // derecha: con las 4 etiquetas de la comparacion visibles a la vez el margen real es mucho
+  // menor del que parece, y la deriva (+-3.5) puede empujarlo justo al borde en el peor momento.
+  // Mas centrado en Tanzania (75/25) y escala menor para dejar colchon de verdad.
+  lerpCam(pushKenya, 1.7, nairobiX * 0.55 + tzX * 0.45, nairobiY * 0.55 + tzY * 0.45);
+  lerpCam(pushNigeria, 1.5, lagosX * 0.55 + tzX * 0.45, lagosY * 0.55 + tzY * 0.45);
+  lerpCam(pushDRC, 1.55, kinshasaX * 0.55 + tzX * 0.45, kinshasaY * 0.55 + tzY * 0.45);
+  lerpCam(toFinal, 2.4, tzX, tzY);
   lerpCam(pushCloseOut, 4.8, tzX - 0.8, tzY + 0.6);
 
   // Deriva continua: la cámara nunca queda pixel a pixel congelada, aunque no haya un empuje
