@@ -304,19 +304,31 @@ const Route: React.FC<{x0: number; y0: number; x1: number; y1: number; appearAt:
   const frame = useCurrentFrame();
   const draw = interpolate(frame, [appearAt, appearAt + 36], [0, 1], {...cl, easing: Easing.out(Easing.cubic)});
   const opOut = fadeOutAt ? interpolate(frame, [fadeOutAt, fadeOutAt + 14], [1, 0], cl) : 1;
+  // Antes solo el patron de rayas se desplazaba (strokeDashoffset): de lejos, con una linea tan
+  // fina, eso se lee como una raya quieta, no como movimiento real ("3 puntos ahi sin nada, sin
+  // moverse, siempre en el mismo sitio" - usuario, 20-dic). Un punto brillante que viaja de verdad
+  // de un extremo a otro (como una caravana en la ruta), en bucle mientras la ruta este visible.
+  const travel = ((frame - appearAt) % 70) / 70;
+  const tx = x0 + (x1 - x0) * travel;
+  const ty = y0 + (y1 - y0) * travel;
+  const travelOp = frame > appearAt + 20 ? opOut : 0;
   return (
-    <line
-      x1={x0}
-      y1={y0}
-      x2={x0 + (x1 - x0) * draw}
-      y2={y0 + (y1 - y0) * draw}
-      stroke={CREAM}
-      strokeWidth={3}
-      strokeDasharray="2 10"
-      strokeLinecap="round"
-      opacity={0.85 * opOut}
-      style={{strokeDashoffset: -(frame % 24)}}
-    />
+    <>
+      <line
+        x1={x0}
+        y1={y0}
+        x2={x0 + (x1 - x0) * draw}
+        y2={y0 + (y1 - y0) * draw}
+        stroke={CREAM}
+        strokeWidth={3}
+        strokeDasharray="2 10"
+        strokeLinecap="round"
+        opacity={0.85 * opOut}
+        style={{strokeDashoffset: -(frame % 24)}}
+      />
+      <circle cx={tx} cy={ty} r={6} fill={ACCENT} opacity={0.95 * travelOp} />
+      <circle cx={tx} cy={ty} r={11} fill="none" stroke={ACCENT} strokeWidth={2} opacity={0.5 * travelOp} />
+    </>
   );
 };
 
