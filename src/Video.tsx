@@ -812,10 +812,11 @@ export const Video: React.FC = () => {
   // Antes camX/camY arrancaba en 50/50 (centro geometrico del AFRICA_BOX, que cae sobre RD Congo,
   // en el centro real del continente): el "120" del gancho (BigNumber, centrado en pantalla) se
   // leia encima de Congo, no de Tanzania, el pais del que habla TODO el video (visto en f_hook.png).
-  // Arranca ya desplazada 55% hacia Tanzania para que el gancho empiece centrado en el protagonista,
-  // sin perder del todo el plano general de "120 lenguas en un solo pais".
+  // 55% no bastaba: en el fotograma real (d_50.png) el "120" seguia cayendo sobre RD Congo, solo
+  // un poco mas desplazado. Centrado de verdad (95%) para que el gancho arranque sobre el pais
+  // protagonista, no sobre su vecino.
   const initTzX = (geo.tanzaniaCenter[0] / W) * 100, initTzY = (geo.tanzaniaCenter[1] / H) * 100;
-  let camScale = 1, camX = 50 + (initTzX - 50) * 0.55, camY = 50 + (initTzY - 50) * 0.55;
+  let camScale = 1, camX = 50 + (initTzX - 50) * 0.95, camY = 50 + (initTzY - 50) * 0.95;
   const lerpCam = (p: number, scale: number, x: number, y: number) => {
     camScale = camScale + (scale - camScale) * p;
     camX = camX + (x - camX) * p;
