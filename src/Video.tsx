@@ -11,7 +11,12 @@ const {fontFamily: SERIF} = loadSerif('normal', {weights: ['600', '700']});
 // Paleta calcada de "Por Qué Se Habla Así": mar azul marino, territorio colonial en granate,
 // territorio protagonista en verde, acentos en naranja/rojo para etiquetas.
 const SEA = '#1b2a4a';
-const NEUTRAL = '#8a7f63';
+// Antes NEUTRAL era un khaki apagado: en el fotograma del gancho (f_hook.png) Tanzania -el pais
+// protagonista de TODO el video- era la forma mas sosa de la pantalla, mas apagada que CUALQUIER
+// vecino, mientras el "120" se leia encima de RD Congo. El protagonista tiene que ser el color
+// mas vivo del mapa desde el fotograma 1 (como hace la competencia: la region de la que habla la
+// narracion siempre es la mas saturada), no esperar a la fase colonial para destacar.
+const NEUTRAL = '#c9843a';
 const COLONIAL = '#b9892e';
 const PROTAGONIST = '#2f6b4f';
 const ACCENT = '#d94e2a';
@@ -804,7 +809,13 @@ export const Video: React.FC = () => {
   const pushCloseOut = snap(10220, 10280); // pequeno ultimo ajuste en el cierre, nunca clavado del todo
 
   // combinamos las transiciones en una única posición de cámara (último movimiento gana)
-  let camScale = 1, camX = 50, camY = 50;
+  // Antes camX/camY arrancaba en 50/50 (centro geometrico del AFRICA_BOX, que cae sobre RD Congo,
+  // en el centro real del continente): el "120" del gancho (BigNumber, centrado en pantalla) se
+  // leia encima de Congo, no de Tanzania, el pais del que habla TODO el video (visto en f_hook.png).
+  // Arranca ya desplazada 55% hacia Tanzania para que el gancho empiece centrado en el protagonista,
+  // sin perder del todo el plano general de "120 lenguas en un solo pais".
+  const initTzX = (geo.tanzaniaCenter[0] / W) * 100, initTzY = (geo.tanzaniaCenter[1] / H) * 100;
+  let camScale = 1, camX = 50 + (initTzX - 50) * 0.55, camY = 50 + (initTzY - 50) * 0.55;
   const lerpCam = (p: number, scale: number, x: number, y: number) => {
     camScale = camScale + (scale - camScale) * p;
     camX = camX + (x - camX) * p;
