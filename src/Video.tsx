@@ -691,11 +691,15 @@ export const Video: React.FC = () => {
   lerpCam(toFinal, 4.4, tzX, tzY);
   lerpCam(pushCloseOut, 4.8, tzX - 0.8, tzY + 0.6);
 
-  // Deriva continua y muy suave: la cámara nunca queda pixel a pixel congelada,
-  // aunque no haya un empuje grande en ese tramo (regla: nada de pantalla fija).
-  const drift = 1 + 0.02 * Math.sin(frame / 70);
-  const driftX = camX + 1.3 * Math.sin(frame / 95);
-  const driftY = camY + 1.0 * Math.cos(frame / 110);
+  // Deriva continua: la cámara nunca queda pixel a pixel congelada, aunque no haya un empuje
+  // grande en ese tramo (regla: nada de pantalla fija). Medido en fotogramas exactos (18-dic):
+  // la amplitud anterior (0.02 / 1.3 / 1.0) era literalmente invisible a ojo -- comparando
+  // fotogramas reales con 14s de diferencia la posicion no se movia ni un pixel. Subida de
+  // verdad para que se note en cualquier plano, con periodo mas corto para que se perciba
+  // dentro de la duracion tipica de un plano (8-12s), no solo en un ciclo de 20s+.
+  const drift = 1 + 0.06 * Math.sin(frame / 50);
+  const driftX = camX + 5 * Math.sin(frame / 65);
+  const driftY = camY + 3.5 * Math.cos(frame / 78);
 
   return (
     <AbsoluteFill style={{background: SEA, overflow: 'hidden'}}>
