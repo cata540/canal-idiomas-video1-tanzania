@@ -22,7 +22,7 @@ jobs:
       - name: Stills de diagnostico
         run: |
           mkdir -p out
-          for n in 30 50 400 700 1100 1500 2000 2850; do
+          for n in 1200 1450 1700 2850 3100 3400 3700 4300; do
             npx remotion still src/index.ts Video out/d_$n.png --frame=$n
           done
       - uses: actions/upload-artifact@v4
