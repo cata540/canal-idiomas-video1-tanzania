@@ -933,7 +933,10 @@ export const Video: React.FC = () => {
           fadeOutAt={fAt(44)}
         />
         <Pin x={geo.zanzibar[0]} y={geo.zanzibar[1]} label="Zanzíbar" color={PROTAGONIST} appearAt={fAt(28)} fadeOutAt={fAt(32)} anchor="left" />
-        <Pin x={geo.dar[0]} y={geo.dar[1]} label="Tanzania" color={PROTAGONIST} appearAt={fAt(32)} />
+        {/* Sin fadeOutAt se quedaba para siempre y chocaba con "Julius Nyerere" (mismo punto
+            geografico, Dar es Salaam) en cuanto ese pin aparecia en fAt(35): se leia "JULIUS
+            NYERERE ZANIA" superpuesto (visto en hoja de contactos real, out_final15). */}
+        <Pin x={geo.dar[0]} y={geo.dar[1]} label="Tanzania" color={PROTAGONIST} appearAt={fAt(32)} fadeOutAt={fAt(35)} />
         <Pin x={geo.nyererePin[0]} y={geo.nyererePin[1]} label="Julius Nyerere" color={PROTAGONIST} appearAt={fAt(35)} fadeOutAt={fAt(42)} anchor="left" />
         <Pin x={geo.sukuma[0]} y={geo.sukuma[1]} label="Sukuma" appearAt={fAt(39)} fadeOutAt={fAt(42)} />
         <Pin x={geo.chagga[0]} y={geo.chagga[1]} label="Chagga" appearAt={fAt(39) + 10} fadeOutAt={fAt(42)} />
