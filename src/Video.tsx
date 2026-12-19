@@ -153,21 +153,26 @@ const NetworkWeb: React.FC<{points: [number, number][]; links: [number, number][
   );
 };
 
-const Pin: React.FC<{x: number; y: number; label: string; color?: string; appearAt: number; fadeOutAt?: number}> = ({
+const Pin: React.FC<{x: number; y: number; label: string; color?: string; appearAt: number; fadeOutAt?: number; anchor?: 'center' | 'left'}> = ({
   x,
   y,
   label,
   color = ACCENT,
   appearAt,
   fadeOutAt,
+  anchor = 'center',
 }) => {
   const frame = useCurrentFrame();
   const opIn = interpolate(frame, [appearAt, appearAt + 10], [0, 1], cl);
   const opOut = fadeOutAt ? interpolate(frame, [fadeOutAt, fadeOutAt + 14], [1, 0], cl) : 1;
   const op = Math.min(opIn, opOut);
   const pulse = 0.7 + 0.3 * Math.sin(frame / 6);
+  // anchor="left": la etiqueta crece hacia la izquierda del punto en vez de quedar centrada.
+  // Pines cerca del borde derecho del encuadre en los planos cerrados (Zanzibar, Nyerere) se
+  // cortaban contra el borde (visto en fotograma real f_118/f_230 del render out_final14).
+  const tx = anchor === 'left' ? '-88%' : '-50%';
   return (
-    <div style={{position: 'absolute', left: x, top: y, opacity: op, transform: 'translate(-50%,-50%)'}}>
+    <div style={{position: 'absolute', left: x, top: y, opacity: op, transform: `translate(${tx},-50%)`}}>
       <div style={{width: 14, height: 14, borderRadius: '50%', background: color, boxShadow: `0 0 0 ${6 * pulse}px ${color}59`, margin: '0 auto'}} />
       <div
         style={{
@@ -889,7 +894,7 @@ export const Video: React.FC = () => {
 
         <Pin x={geo.kilwa[0]} y={geo.kilwa[1]} label="Kilwa" appearAt={fAt(11)} fadeOutAt={fAt(17)} />
         <Pin x={geo.mombasa[0]} y={geo.mombasa[1]} label="Mombasa" appearAt={fAt(11) + 8} fadeOutAt={fAt(17)} />
-        <Pin x={geo.zanzibar[0]} y={geo.zanzibar[1]} label="Zanzíbar" appearAt={fAt(14)} fadeOutAt={fAt(22)} />
+        <Pin x={geo.zanzibar[0]} y={geo.zanzibar[1]} label="Zanzíbar" appearAt={fAt(14)} fadeOutAt={fAt(22)} anchor="left" />
 
         {/* Antes esto era UNA sola red fija de fAt(17) a fAt(44): 176s (casi 3 min) sin cambiar
             nada ("esa mierda de lineas no se mueven segun el guion" - usuario, 19-dic). Partida
@@ -919,9 +924,9 @@ export const Video: React.FC = () => {
           appearAt={fAt(35)}
           fadeOutAt={fAt(44)}
         />
-        <Pin x={geo.zanzibar[0]} y={geo.zanzibar[1]} label="Zanzíbar" color={PROTAGONIST} appearAt={fAt(28)} fadeOutAt={fAt(32)} />
+        <Pin x={geo.zanzibar[0]} y={geo.zanzibar[1]} label="Zanzíbar" color={PROTAGONIST} appearAt={fAt(28)} fadeOutAt={fAt(32)} anchor="left" />
         <Pin x={geo.dar[0]} y={geo.dar[1]} label="Tanzania" color={PROTAGONIST} appearAt={fAt(32)} />
-        <Pin x={geo.nyererePin[0]} y={geo.nyererePin[1]} label="Julius Nyerere" color={PROTAGONIST} appearAt={fAt(35)} fadeOutAt={fAt(42)} />
+        <Pin x={geo.nyererePin[0]} y={geo.nyererePin[1]} label="Julius Nyerere" color={PROTAGONIST} appearAt={fAt(35)} fadeOutAt={fAt(42)} anchor="left" />
         <Pin x={geo.sukuma[0]} y={geo.sukuma[1]} label="Sukuma" appearAt={fAt(39)} fadeOutAt={fAt(42)} />
         <Pin x={geo.chagga[0]} y={geo.chagga[1]} label="Chagga" appearAt={fAt(39) + 10} fadeOutAt={fAt(42)} />
         <Pin x={geo.haya[0]} y={geo.haya[1]} label="Haya" appearAt={fAt(39) + 20} fadeOutAt={fAt(42)} />
