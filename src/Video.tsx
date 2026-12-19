@@ -705,7 +705,10 @@ export const Video: React.FC = () => {
   const allX = (nairobiX + lagosX + kinshasaX + tzX) / 4;
   const allY = (nairobiY + lagosY + kinshasaY + tzY) / 4;
   lerpCam(toFinal, 1.3, allX, allY);
-  lerpCam(pushCloseOut, 4.8, tzX - 0.8, tzY + 0.6);
+  // Quinto corte (frame 345s / 10350): "TANZANIA" se salia por la derecha -- a 4.8x con el pin
+  // pegado a la costa este, la etiqueta (que crece hacia la derecha del punto) no cabe. Escala
+  // menor y centro desplazado mas a la izquierda para dejarle sitio de verdad.
+  lerpCam(pushCloseOut, 3.2, tzX - 2.5, tzY + 0.6);
 
   // Deriva continua: la cámara nunca queda pixel a pixel congelada, aunque no haya un empuje
   // grande en ese tramo (regla: nada de pantalla fija). Medido en fotogramas exactos (18-dic):
