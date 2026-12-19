@@ -203,11 +203,16 @@ const FlowArrow: React.FC<{x0: number; y0: number; x1: number; y1: number; label
   fadeOutAt,
 }) => {
   const frame = useCurrentFrame();
+  // Se para un poco antes del punto final: ahi esta la etiqueta del Pin (arriba del punto) y una
+  // punta de flecha llegando hasta el final tapaba el texto (visto en fotogramas de prueba).
+  const SHORTEN = 0.88;
+  const tx1 = x0 + (x1 - x0) * SHORTEN;
+  const ty1 = y0 + (y1 - y0) * SHORTEN;
   const draw = interpolate(frame, [appearAt, appearAt + 30], [0, 1], {...cl, easing: Easing.out(Easing.cubic)});
   const opOut = fadeOutAt ? interpolate(frame, [fadeOutAt, fadeOutAt + 16], [1, 0], cl) : 1;
   const op = Math.min(interpolate(frame, [appearAt, appearAt + 10], [0, 1], cl), opOut);
-  const ex = x0 + (x1 - x0) * draw;
-  const ey = y0 + (y1 - y0) * draw;
+  const ex = x0 + (tx1 - x0) * draw;
+  const ey = y0 + (ty1 - y0) * draw;
   const ang = Math.atan2(y1 - y0, x1 - x0);
   const ah = 16;
   const mx = (x0 + x1) / 2;
