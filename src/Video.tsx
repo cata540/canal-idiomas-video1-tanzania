@@ -810,6 +810,10 @@ export const Video: React.FC = () => {
         rightText="lengua propia"
       />
 
+      <DataCard text="LA SEMANA QUE VIENE: OTRA LENGUA QUE SOBREVIVIÓ" slot={0} appearAt={fAt(52)} fadeOutAt={fAt(53)} />
+      <DataCard text="¿CONOCÍAS LA HISTORIA DEL SUAJILI?" slot={0} appearAt={fAt(53)} fadeOutAt={fAt(54)} />
+      <DataCard text="CUÉNTAME TU CASO AQUÍ ABAJO" slot={0} appearAt={fAt(54)} fadeOutAt={fAt(55) + 50} />
+
       <TitleCard appearAt={fAt(52)} />
     </AbsoluteFill>
   );
