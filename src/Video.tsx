@@ -63,22 +63,57 @@ const DataCard: React.FC<{text: string; appearAt: number; fadeOutAt?: number; sl
         position: 'absolute',
         top: 64 + slot * 62,
         left: 70,
-        background: ACCENT,
-        color: '#fff',
-        fontFamily: SERIF,
-        fontWeight: 700,
-        fontSize: 29,
-        letterSpacing: 1.5,
-        textTransform: 'uppercase',
-        padding: '9px 20px',
-        borderRadius: 4,
+        display: 'flex',
+        alignItems: 'stretch',
+        background: CREAM,
         boxShadow: '0 6px 18px rgba(0,0,0,.45)',
         opacity: op,
         transform: `translateY(${y}px)`,
         whiteSpace: 'nowrap',
       }}
     >
-      {text}
+      <div style={{width: 7, background: ACCENT}} />
+      <div
+        style={{
+          color: '#2a2017',
+          fontFamily: SERIF,
+          fontWeight: 700,
+          fontSize: 28,
+          letterSpacing: 1,
+          textTransform: 'uppercase',
+          padding: '9px 20px',
+        }}
+      >
+        {text}
+      </div>
+    </div>
+  );
+};
+
+const YearBadge: React.FC<{year: string; appearAt: number; fadeOutAt?: number}> = ({year, appearAt, fadeOutAt}) => {
+  const frame = useCurrentFrame();
+  const opIn = interpolate(frame, [appearAt, appearAt + 10], [0, 1], cl);
+  const opOut = fadeOutAt ? interpolate(frame, [fadeOutAt, fadeOutAt + 14], [1, 0], cl) : 1;
+  const op = Math.min(opIn, opOut);
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        top: 48,
+        right: 70,
+        background: CREAM,
+        color: '#2a2017',
+        fontFamily: SERIF,
+        fontWeight: 700,
+        fontSize: 27,
+        letterSpacing: 1,
+        padding: '6px 18px',
+        border: '2px solid #2a2017',
+        boxShadow: '0 4px 12px rgba(0,0,0,.35)',
+        opacity: op,
+      }}
+    >
+      {year}
     </div>
   );
 };
@@ -717,6 +752,7 @@ export const Video: React.FC = () => {
       <Pin x={geo.tanzaniaCenter[0]} y={geo.tanzaniaCenter[1]} label="Tanzania" appearAt={fAt(7)} fadeOutAt={fAt(9)} />
       <Bocadillo text="Jambo!" sub="suajili" x={1300} y={640} appearAt={fAt(8)} fadeOutAt={fAt(10)} />
 
+      <YearBadge year="+1000 d.C." appearAt={fAt(10)} fadeOutAt={fAt(17)} />
       <DataCard text="+1000 AÑOS DE COMERCIO COSTERO" slot={0} appearAt={fAt(10)} fadeOutAt={fAt(12)} />
       <DataCard text="BANTÚES, ÁRABES Y PERSAS EN LA MISMA COSTA" slot={0} appearAt={fAt(12)} fadeOutAt={fAt(14)} />
       <QuoteCard
@@ -730,11 +766,13 @@ export const Video: React.FC = () => {
       <DataCard text="ZANZÍBAR: EL CENTRO DE ESE COMERCIO" slot={0} appearAt={fAt(14)} fadeOutAt={fAt(15)} />
       <DataCard text="SUAJILI: LENGUA FRANCA DE TODA LA COSTA" slot={0} appearAt={fAt(15)} fadeOutAt={fAt(16)} />
       <DataCard text="YA ERA LA LENGUA FRANCA ANTES DE LOS EUROPEOS" slot={0} appearAt={fAt(16)} fadeOutAt={fAt(17)} />
+      <YearBadge year="1885" appearAt={fAt(17)} fadeOutAt={fAt(22)} />
       <DataCard text="1885: ÁFRICA ORIENTAL ALEMANA" slot={0} appearAt={fAt(17)} fadeOutAt={fAt(18)} />
       <DataCard text="NINGÚN FUNCIONARIO HABLABA LAS LENGUAS LOCALES" slot={0} appearAt={fAt(18)} fadeOutAt={fAt(19)} />
       <DataCard text="SOLUCIÓN: SUAJILI PARA GOBERNAR, NO ALEMÁN" slot={0} appearAt={fAt(19)} fadeOutAt={fAt(20)} />
       <DataCard text="NO ENSEÑAN ALEMÁN: ENSEÑAN SUAJILI A SUS FUNCIONARIOS" slot={0} appearAt={fAt(20)} fadeOutAt={fAt(21)} />
       <DataCard text="SUSCRÍBETE SI TE GUSTAN ESTAS HISTORIAS" slot={0} appearAt={fAt(21)} fadeOutAt={fAt(22)} />
+      <YearBadge year="1919" appearAt={fAt(22)} fadeOutAt={fAt(28)} />
       <DataCard text="1919: PASA A GRAN BRETAÑA" slot={0} appearAt={fAt(22)} fadeOutAt={fAt(24)} />
       <ComparisonCard
         x={70}
@@ -752,6 +790,7 @@ export const Video: React.FC = () => {
       <DataCard text="DOS GENERACIONES CRECEN HABLANDO SUAJILI" slot={0} appearAt={fAt(26)} fadeOutAt={fAt(27)} />
       <DataCard text="ANTES DE LA INDEPENDENCIA: ZANZÍBAR" slot={0} appearAt={fAt(27)} fadeOutAt={fAt(28)} />
       <DataCard text="ZANZÍBAR: SULTANATO ÁRABE" slot={0} appearAt={fAt(28)} fadeOutAt={fAt(30)} />
+      <YearBadge year="1963" appearAt={fAt(28)} fadeOutAt={fAt(31)} />
       <DataCard text="1963: ZANZÍBAR SE INDEPENDIZA" slot={0} appearAt={fAt(30)} fadeOutAt={fAt(31)} />
       <DataCard text="1964: REVOLUCIÓN Y UNIÓN CON TANGANICA" slot={0} appearAt={fAt(31)} fadeOutAt={fAt(33)} />
       <FlowArrow
@@ -763,6 +802,7 @@ export const Video: React.FC = () => {
         appearAt={fAt(31)}
         fadeOutAt={fAt(33)}
       />
+      <YearBadge year="1964" appearAt={fAt(31)} fadeOutAt={fAt(38)} />
       <DataCard text="1964: NACE TANZANIA" slot={0} appearAt={fAt(33)} fadeOutAt={fAt(34)} />
       <DataCard text="UNIR DOS TERRITORIOS, DOS HISTORIAS" slot={0} appearAt={fAt(34)} fadeOutAt={fAt(35)} />
       <DataCard text="PRESIDENTE: JULIUS NYERERE" slot={0} appearAt={fAt(35)} fadeOutAt={fAt(36)} />
@@ -820,6 +860,7 @@ export const Video: React.FC = () => {
         fadeOutAt={fAt(46)}
       />
 
+      <YearBadge year="HOY" appearAt={fAt(44)} fadeOutAt={fAt(52)} />
       <DataCard text="¿POR QUÉ TANZANIA ES DIFERENTE?" slot={0} appearAt={fAt(46)} fadeOutAt={fAt(47)} />
       <ComparisonCard
         x={70}
