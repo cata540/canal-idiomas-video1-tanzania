@@ -710,7 +710,7 @@ export const Video: React.FC = () => {
   // dentro de la duracion tipica de un plano (8-12s), no solo en un ciclo de 20s+.
   const drift = 1 + 0.05 * Math.sin(frame / 50);
   const driftX = camX + 3.5 * Math.sin(frame / 65);
-  const driftY = camY + 3.5 * Math.cos(frame / 78);
+  const driftY = camY + 2.0 * Math.cos(frame / 78);
 
   return (
     <AbsoluteFill style={{background: SEA, overflow: 'hidden'}}>
@@ -893,9 +893,12 @@ export const Video: React.FC = () => {
 
       <YearBadge year="HOY" appearAt={fAt(44)} fadeOutAt={fAt(52)} />
       <DataCard text="¿POR QUÉ TANZANIA ES DIFERENTE?" slot={0} appearAt={fAt(46)} fadeOutAt={fAt(47)} />
+      {/* Bajada a la esquina inferior izquierda: con el nuevo zoom/deriva de la comparacion
+          final, a (70,150) se solapaba con la etiqueta de Nigeria (visto en fotograma de
+          prueba real, frame 9600). Abajo no hay pines de paises vecinos que puedan chocar. */}
       <ComparisonCard
         x={70}
-        y={150}
+        y={880}
         appearAt={fAt(50)}
         fadeOutAt={fAt(51)}
         leftLabel="VECINOS"
