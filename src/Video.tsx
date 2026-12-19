@@ -663,28 +663,33 @@ export const Video: React.FC = () => {
   const kilwaX = (geo.kilwa[0] / W) * 100, kilwaY = (geo.kilwa[1] / H) * 100;
   const mombasaX = (geo.mombasa[0] / W) * 100, mombasaY = (geo.mombasa[1] / H) * 100;
   const zanzibarX = (geo.zanzibar[0] / W) * 100, zanzibarY = (geo.zanzibar[1] / H) * 100;
-  lerpCam(hookPush1, 1.25, 50 + (kilwaX - 50) * 0.35, 50 + (kilwaY - 50) * 0.35);
-  lerpCam(hookPush2, 1.5, 50 + (kilwaX - 50) * 0.7, 50 + (kilwaY - 50) * 0.7);
-  lerpCam(hookPush3, 1.8, kilwaX, kilwaY);
-  lerpCam(pushMombasa, 1.6, mombasaX, mombasaY);
-  lerpCam(pushZanzibar1, 2.0, zanzibarX, zanzibarY);
-  lerpCam(pushZanzibar2, 2.3, zanzibarX, zanzibarY - 1.5);
-  lerpCam(pullWideCoast, 1.6, (kilwaX + zanzibarX) / 2, (kilwaY + zanzibarY) / 2);
+  // El mapa base (AFRICA_BOX) encaja TODO el Africa subsahariana en el encuadre: Tanzania por si
+  // sola ocupa solo ~17% del ancho a escala 1. Un zoom de 1.2x-2.8x (visto en fotogramas de prueba)
+  // deja medio continente vacio alrededor del pais protagonista. Para que Tanzania/la costa llenen
+  // de verdad la pantalla (como hace la competencia) hace falta bastante mas zoom en los planos
+  // cercanos; solo los planos de comparacion con varios vecinos a la vez se quedan mas abiertos.
+  lerpCam(hookPush1, 2.2, 50 + (kilwaX - 50) * 0.35, 50 + (kilwaY - 50) * 0.35);
+  lerpCam(hookPush2, 3.0, 50 + (kilwaX - 50) * 0.7, 50 + (kilwaY - 50) * 0.7);
+  lerpCam(hookPush3, 3.8, kilwaX, kilwaY);
+  lerpCam(pushMombasa, 3.6, mombasaX, mombasaY);
+  lerpCam(pushZanzibar1, 4.2, zanzibarX, zanzibarY);
+  lerpCam(pushZanzibar2, 4.6, zanzibarX, zanzibarY - 1.5);
+  lerpCam(pullWideCoast, 2.6, (kilwaX + zanzibarX) / 2, (kilwaY + zanzibarY) / 2);
   const tzX = (geo.tanzaniaCenter[0] / W) * 100, tzY = (geo.tanzaniaCenter[1] / H) * 100;
   // Saltos ligados a la narración; entre medias la cámara se queda quieta y el contenido lleva el peso (como la competencia).
-  lerpCam(toColonial, 2.6, tzX, tzY);
-  lerpCam(pushBritish, 1.9, tzX + 3, tzY - 3);
-  lerpCam(pushElite, 2.8, tzX - 2, tzY + 2);
-  lerpCam(pushZanzibarStory, 1.9, zanzibarX - 2, zanzibarY + 2);
-  lerpCam(pullUnion, 1.6, (tzX + zanzibarX) / 2, (tzY + zanzibarY) / 2);
-  lerpCam(pushNyerereFrame, 2.4, tzX, tzY);
-  lerpCam(pushNyerereMid, 2.6, tzX + 1.5, tzY - 1.2);
-  lerpCam(pullBack, 1, 50, 48);
-  lerpCam(pushKenya, 1.5, (geo.nairobi[0] / W) * 100, (geo.nairobi[1] / H) * 100);
-  lerpCam(pushNigeria, 1.35, (geo.lagos[0] / W) * 100, (geo.lagos[1] / H) * 100);
-  lerpCam(pushDRC, 1.4, (geo.kinshasa[0] / W) * 100, (geo.kinshasa[1] / H) * 100);
-  lerpCam(toFinal, 2.3, tzX, tzY);
-  lerpCam(pushCloseOut, 2.5, tzX - 0.8, tzY + 0.6);
+  lerpCam(toColonial, 4.8, tzX, tzY);
+  lerpCam(pushBritish, 3.8, tzX + 3, tzY - 3);
+  lerpCam(pushElite, 5.2, tzX - 2, tzY + 2);
+  lerpCam(pushZanzibarStory, 3.8, zanzibarX - 2, zanzibarY + 2);
+  lerpCam(pullUnion, 2.6, (tzX + zanzibarX) / 2, (tzY + zanzibarY) / 2);
+  lerpCam(pushNyerereFrame, 4.6, tzX, tzY);
+  lerpCam(pushNyerereMid, 4.8, tzX + 1.5, tzY - 1.2);
+  lerpCam(pullBack, 1.8, 50, 48);
+  lerpCam(pushKenya, 2.4, (geo.nairobi[0] / W) * 100, (geo.nairobi[1] / H) * 100);
+  lerpCam(pushNigeria, 2.1, (geo.lagos[0] / W) * 100, (geo.lagos[1] / H) * 100);
+  lerpCam(pushDRC, 2.2, (geo.kinshasa[0] / W) * 100, (geo.kinshasa[1] / H) * 100);
+  lerpCam(toFinal, 4.4, tzX, tzY);
+  lerpCam(pushCloseOut, 4.8, tzX - 0.8, tzY + 0.6);
 
   // Deriva continua y muy suave: la cámara nunca queda pixel a pixel congelada,
   // aunque no haya un empuje grande en ese tramo (regla: nada de pantalla fija).
