@@ -898,7 +898,11 @@ export const Video: React.FC = () => {
 
         <Pin x={geo.kilwa[0]} y={geo.kilwa[1]} label="Kilwa" appearAt={fAt(11)} fadeOutAt={fAt(17)} />
         <Pin x={geo.mombasa[0]} y={geo.mombasa[1]} label="Mombasa" appearAt={fAt(11) + 8} fadeOutAt={fAt(17)} />
-        <Pin x={geo.zanzibar[0]} y={geo.zanzibar[1]} label="Zanzíbar" appearAt={fAt(14)} fadeOutAt={fAt(22)} anchor="left" />
+        {/* fadeOutAt bajado de fAt(22) a fEnd(16): la camara "toColonial" recentra en Tanzania
+            continental justo despues de fEnd(16) (fotograma real: a partir de ahi el punto de
+            Zanzibar cae en x=2046px, fuera de los 1920px del encuadre -- ningun anclaje de CSS
+            arregla un punto que esta literalmente fuera de pantalla, visto con la proyeccion real). */}
+        <Pin x={geo.zanzibar[0]} y={geo.zanzibar[1]} label="Zanzíbar" appearAt={fAt(14)} fadeOutAt={fEnd(16)} anchor="left" />
 
         {/* Antes esto era UNA sola red fija de fAt(17) a fAt(44): 176s (casi 3 min) sin cambiar
             nada ("esa mierda de lineas no se mueven segun el guion" - usuario, 19-dic). Partida
