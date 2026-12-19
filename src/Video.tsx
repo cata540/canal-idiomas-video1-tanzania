@@ -717,7 +717,8 @@ export const Video: React.FC = () => {
       <Pin x={geo.tanzaniaCenter[0]} y={geo.tanzaniaCenter[1]} label="Tanzania" appearAt={fAt(7)} fadeOutAt={fAt(9)} />
       <Bocadillo text="Jambo!" sub="suajili" x={1300} y={640} appearAt={fAt(8)} fadeOutAt={fAt(10)} />
 
-      <DataCard text="+1000 AÑOS DE COMERCIO COSTERO" slot={0} appearAt={fAt(10)} fadeOutAt={fAt(17)} />
+      <DataCard text="+1000 AÑOS DE COMERCIO COSTERO" slot={0} appearAt={fAt(10)} fadeOutAt={fAt(12)} />
+      <DataCard text="BANTÚES, ÁRABES Y PERSAS EN LA MISMA COSTA" slot={0} appearAt={fAt(12)} fadeOutAt={fAt(14)} />
       <QuoteCard
         quote="safari"
         translation="del árabe «safar» (viaje): bantú + árabe, la lengua mestiza de la costa"
@@ -726,14 +727,20 @@ export const Video: React.FC = () => {
         appearAt={fAt(13)}
         fadeOutAt={fAt(14)}
       />
-      <DataCard text="1885: ÁFRICA ORIENTAL ALEMANA" slot={0} appearAt={fAt(17)} fadeOutAt={fAt(22)} />
-      <DataCard text="NINGÚN FUNCIONARIO HABLABA LAS LENGUAS LOCALES" slot={1} appearAt={fAt(19)} fadeOutAt={fAt(22)} />
-      <DataCard text="1919: PASA A GRAN BRETAÑA" slot={0} appearAt={fAt(22)} fadeOutAt={fAt(28)} />
+      <DataCard text="ZANZÍBAR: EL CENTRO DE ESE COMERCIO" slot={0} appearAt={fAt(14)} fadeOutAt={fAt(15)} />
+      <DataCard text="SUAJILI: LENGUA FRANCA DE TODA LA COSTA" slot={0} appearAt={fAt(15)} fadeOutAt={fAt(16)} />
+      <DataCard text="YA ERA LA LENGUA FRANCA ANTES DE LOS EUROPEOS" slot={0} appearAt={fAt(16)} fadeOutAt={fAt(17)} />
+      <DataCard text="1885: ÁFRICA ORIENTAL ALEMANA" slot={0} appearAt={fAt(17)} fadeOutAt={fAt(18)} />
+      <DataCard text="NINGÚN FUNCIONARIO HABLABA LAS LENGUAS LOCALES" slot={0} appearAt={fAt(18)} fadeOutAt={fAt(19)} />
+      <DataCard text="SOLUCIÓN: SUAJILI PARA GOBERNAR, NO ALEMÁN" slot={0} appearAt={fAt(19)} fadeOutAt={fAt(20)} />
+      <DataCard text="NO ENSEÑAN ALEMÁN: ENSEÑAN SUAJILI A SUS FUNCIONARIOS" slot={0} appearAt={fAt(20)} fadeOutAt={fAt(21)} />
+      <DataCard text="SUSCRÍBETE SI TE GUSTAN ESTAS HISTORIAS" slot={0} appearAt={fAt(21)} fadeOutAt={fAt(22)} />
+      <DataCard text="1919: PASA A GRAN BRETAÑA" slot={0} appearAt={fAt(22)} fadeOutAt={fAt(24)} />
       <ComparisonCard
         x={70}
         y={150}
         appearAt={fAt(24)}
-        fadeOutAt={fAt(28)}
+        fadeOutAt={fAt(25)}
         leftLabel="ÉLITE"
         leftColor={COLONIAL}
         leftText="habla inglés"
@@ -741,7 +748,11 @@ export const Video: React.FC = () => {
         rightColor={PROTAGONIST}
         rightText="habla suajili"
       />
-      <DataCard text="1963: ZANZÍBAR SE INDEPENDIZA" slot={0} appearAt={fAt(28)} fadeOutAt={fAt(31)} />
+      <DataCard text="MISMO PROBLEMA QUE LOS ALEMANES" slot={0} appearAt={fAt(25)} fadeOutAt={fAt(26)} />
+      <DataCard text="DOS GENERACIONES CRECEN HABLANDO SUAJILI" slot={0} appearAt={fAt(26)} fadeOutAt={fAt(27)} />
+      <DataCard text="ANTES DE LA INDEPENDENCIA: ZANZÍBAR" slot={0} appearAt={fAt(27)} fadeOutAt={fAt(28)} />
+      <DataCard text="ZANZÍBAR: SULTANATO ÁRABE" slot={0} appearAt={fAt(28)} fadeOutAt={fAt(30)} />
+      <DataCard text="1963: ZANZÍBAR SE INDEPENDIZA" slot={0} appearAt={fAt(30)} fadeOutAt={fAt(31)} />
       <DataCard text="1964: REVOLUCIÓN Y UNIÓN CON TANGANICA" slot={0} appearAt={fAt(31)} fadeOutAt={fAt(33)} />
       <FlowArrow
         x0={geo.tanzaniaCenter[0]}
@@ -752,8 +763,21 @@ export const Video: React.FC = () => {
         appearAt={fAt(31)}
         fadeOutAt={fAt(33)}
       />
-      <DataCard text="1964: NACE TANZANIA" slot={0} appearAt={fAt(33)} fadeOutAt={fAt(35)} />
-      <DataCard text="PRESIDENTE: JULIUS NYERERE" slot={0} appearAt={fAt(35)} fadeOutAt={fAt(38)} />
+      <DataCard text="1964: NACE TANZANIA" slot={0} appearAt={fAt(33)} fadeOutAt={fAt(34)} />
+      <DataCard text="UNIR DOS TERRITORIOS, DOS HISTORIAS" slot={0} appearAt={fAt(34)} fadeOutAt={fAt(35)} />
+      <DataCard text="PRESIDENTE: JULIUS NYERERE" slot={0} appearAt={fAt(35)} fadeOutAt={fAt(36)} />
+      <ComparisonCard
+        x={70}
+        y={150}
+        appearAt={fAt(36)}
+        fadeOutAt={fAt(38)}
+        leftLabel="LA MAYORÍA"
+        leftColor={COLONIAL}
+        leftText="idioma del colonizador"
+        rightLabel="NYERERE"
+        rightColor={PROTAGONIST}
+        rightText="eligió el suajili"
+      />
       <DataCard text="120+ LENGUAS LOCALES, NINGUNA MAYORITARIA" slot={0} appearAt={fAt(38)} fadeOutAt={fAt(40)} />
       <ComparisonCard
         x={70}
@@ -801,7 +825,7 @@ export const Video: React.FC = () => {
         x={70}
         y={150}
         appearAt={fAt(50)}
-        fadeOutAt={fAt(52)}
+        fadeOutAt={fAt(51)}
         leftLabel="VECINOS"
         leftColor={COLONIAL}
         leftText="lengua del colonizador"
@@ -809,6 +833,7 @@ export const Video: React.FC = () => {
         rightColor={PROTAGONIST}
         rightText="lengua propia"
       />
+      <DataCard text="HOY: UN COLONO PEDIRÁ PERDÓN EN SUAJILI" slot={0} appearAt={fAt(51)} fadeOutAt={fAt(52)} />
 
       <DataCard text="LA SEMANA QUE VIENE: OTRA LENGUA QUE SOBREVIVIÓ" slot={0} appearAt={fAt(52)} fadeOutAt={fAt(53)} />
       <DataCard text="¿CONOCÍAS LA HISTORIA DEL SUAJILI?" slot={0} appearAt={fAt(53)} fadeOutAt={fAt(54)} />
