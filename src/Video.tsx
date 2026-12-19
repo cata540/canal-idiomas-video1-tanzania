@@ -699,7 +699,12 @@ export const Video: React.FC = () => {
   lerpCam(pushKenya, 1.7, nairobiX * 0.55 + tzX * 0.45, nairobiY * 0.55 + tzY * 0.45);
   lerpCam(pushNigeria, 1.5, lagosX * 0.55 + tzX * 0.45, lagosY * 0.55 + tzY * 0.45);
   lerpCam(pushDRC, 1.55, kinshasaX * 0.55 + tzX * 0.45, kinshasaY * 0.55 + tzY * 0.45);
-  lerpCam(toFinal, 2.4, tzX, tzY);
+  // d_9800 seguia cortando "NIGERIA" por la esquina: centrado solo en Tanzania, el pais mas
+  // lejano (Nigeria, al otro extremo del continente) se sale del encuadre. Centro = media real
+  // de los 4 paises de la comparacion, no solo el protagonista.
+  const allX = (nairobiX + lagosX + kinshasaX + tzX) / 4;
+  const allY = (nairobiY + lagosY + kinshasaY + tzY) / 4;
+  lerpCam(toFinal, 1.3, allX, allY);
   lerpCam(pushCloseOut, 4.8, tzX - 0.8, tzY + 0.6);
 
   // Deriva continua: la cámara nunca queda pixel a pixel congelada, aunque no haya un empuje
