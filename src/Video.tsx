@@ -736,16 +736,22 @@ export const Video: React.FC = () => {
         <Pin x={geo.haya[0]} y={geo.haya[1]} label="Haya" appearAt={fAt(39) + 20} fadeOutAt={fAt(42)} />
 
         <Pin x={geo.nairobi[0]} y={geo.nairobi[1]} label="Kenia: inglés" color={COLONIAL} appearAt={fAt(47)} fadeOutAt={fAt(52)} />
-        <FlowArrow x0={geo.dar[0]} y0={geo.dar[1]} x1={geo.nairobi[0]} y1={geo.nairobi[1]} appearAt={fAt(47)} fadeOutAt={fAt(48)} />
+        <FlowArrow x0={geo.dar[0]} y0={geo.dar[1]} x1={geo.nairobi[0]} y1={geo.nairobi[1]} appearAt={fAt(47)} fadeOutAt={fAt(52)} />
         <Pin x={geo.lagos[0]} y={geo.lagos[1]} label="Nigeria: inglés" color={COLONIAL} appearAt={fAt(48)} fadeOutAt={fAt(52)} />
-        <FlowArrow x0={geo.dar[0]} y0={geo.dar[1]} x1={geo.lagos[0]} y1={geo.lagos[1]} appearAt={fAt(48)} fadeOutAt={fAt(49)} />
+        <FlowArrow x0={geo.dar[0]} y0={geo.dar[1]} x1={geo.lagos[0]} y1={geo.lagos[1]} appearAt={fAt(48)} fadeOutAt={fAt(52)} />
         <Pin x={geo.kinshasa[0]} y={geo.kinshasa[1]} label="RDC: francés" color={COLONIAL} appearAt={fAt(49)} fadeOutAt={fAt(52)} />
-        <FlowArrow x0={geo.dar[0]} y0={geo.dar[1]} x1={geo.kinshasa[0]} y1={geo.kinshasa[1]} appearAt={fAt(49)} fadeOutAt={fAt(50)} />
+        <FlowArrow x0={geo.dar[0]} y0={geo.dar[1]} x1={geo.kinshasa[0]} y1={geo.kinshasa[1]} appearAt={fAt(49)} fadeOutAt={fAt(52)} />
       </AbsoluteFill>
 
       <GrainTexture />
       <Vignette />
 
+      <NetworkWeb
+        points={[geo.dar, geo.zanzibar, geo.dodoma, geo.tabora, geo.arusha, geo.mbeya, geo.sukuma, geo.chagga, geo.haya]}
+        links={[[0, 2], [2, 3], [2, 4], [2, 5], [3, 6], [4, 7], [3, 8], [1, 0]]}
+        appearAt={fAt(1)}
+        fadeOutAt={fAt(10)}
+      />
       <BigNumber n="120" sub="lenguas en un solo país" appearAt={fAt(1)} fadeOutAt={fEnd(2) + 14} />
       <DataCard text="Y NINGUNA ES LA QUE LOS UNE" slot={0} appearAt={fAt(3)} fadeOutAt={fAt(5)} />
       <DataCard text="TAMPOCO ES EL INGLÉS COLONIAL" slot={0} appearAt={fAt(5)} fadeOutAt={fAt(7)} />
