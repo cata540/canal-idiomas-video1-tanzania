@@ -891,21 +891,32 @@ export const Video: React.FC = () => {
         <Pin x={geo.mombasa[0]} y={geo.mombasa[1]} label="Mombasa" appearAt={fAt(11) + 8} fadeOutAt={fAt(17)} />
         <Pin x={geo.zanzibar[0]} y={geo.zanzibar[1]} label="Zanzíbar" appearAt={fAt(14)} fadeOutAt={fAt(22)} />
 
-        {/* Red de puntos y rutas punteadas que queda tejida sobre el territorio durante todo el tramo
-            colonial/Nyerere (antes aquí no había nada más que el banner de texto flotando sobre el mapa vacío). */}
+        {/* Antes esto era UNA sola red fija de fAt(17) a fAt(44): 176s (casi 3 min) sin cambiar
+            nada ("esa mierda de lineas no se mueven segun el guion" - usuario, 19-dic). Partida
+            en 4 redes distintas que nacen y mueren con cada bloque real de la narracion, para que
+            el contenido cambie de verdad a mitad de escena, no solo la camara. */}
         <NetworkWeb
-          points={[geo.dar, geo.zanzibar, geo.dodoma, geo.tabora, geo.arusha, geo.mbeya, geo.sukuma, geo.chagga, geo.haya]}
-          links={[
-            [0, 1],
-            [0, 2],
-            [2, 3],
-            [2, 4],
-            [2, 5],
-            [3, 6],
-            [4, 7],
-            [3, 8],
-          ]}
+          points={[geo.dar, geo.zanzibar, geo.dodoma, geo.tabora]}
+          links={[[0, 1], [0, 2], [2, 3]]}
           appearAt={fAt(17)}
+          fadeOutAt={fAt(22)}
+        />
+        <NetworkWeb
+          points={[geo.dar, geo.zanzibar, geo.dodoma, geo.tabora, geo.arusha]}
+          links={[[0, 1], [0, 2], [2, 3], [2, 4]]}
+          appearAt={fAt(22)}
+          fadeOutAt={fAt(28)}
+        />
+        <NetworkWeb
+          points={[geo.dar, geo.zanzibar, geo.dodoma, geo.mbeya]}
+          links={[[0, 1], [0, 2], [2, 3]]}
+          appearAt={fAt(28)}
+          fadeOutAt={fAt(35)}
+        />
+        <NetworkWeb
+          points={[geo.dar, geo.dodoma, geo.sukuma, geo.chagga, geo.haya]}
+          links={[[0, 1], [1, 2], [1, 3], [1, 4]]}
+          appearAt={fAt(35)}
           fadeOutAt={fAt(44)}
         />
         <Pin x={geo.zanzibar[0]} y={geo.zanzibar[1]} label="Zanzíbar" color={PROTAGONIST} appearAt={fAt(28)} fadeOutAt={fAt(32)} />
@@ -926,10 +937,24 @@ export const Video: React.FC = () => {
       <GrainTexture />
       <Vignette />
 
+      {/* Antes una sola red fija 45s (fAt(1) a fAt(10)) sin cambiar nada. Partida en 3 para que
+          la red crezca de verdad a la vez que cambian las tarjetas de texto del gancho. */}
+      <NetworkWeb
+        points={[geo.dar, geo.zanzibar, geo.dodoma]}
+        links={[[1, 0], [0, 2]]}
+        appearAt={fAt(1)}
+        fadeOutAt={fAt(5)}
+      />
+      <NetworkWeb
+        points={[geo.dar, geo.zanzibar, geo.dodoma, geo.tabora, geo.arusha]}
+        links={[[1, 0], [0, 2], [2, 3], [2, 4]]}
+        appearAt={fAt(5)}
+        fadeOutAt={fAt(7)}
+      />
       <NetworkWeb
         points={[geo.dar, geo.zanzibar, geo.dodoma, geo.tabora, geo.arusha, geo.mbeya, geo.sukuma, geo.chagga, geo.haya]}
         links={[[0, 2], [2, 3], [2, 4], [2, 5], [3, 6], [4, 7], [3, 8], [1, 0]]}
-        appearAt={fAt(1)}
+        appearAt={fAt(7)}
         fadeOutAt={fAt(10)}
       />
       <BigNumber n="120" sub="lenguas en un solo país" appearAt={fAt(1)} fadeOutAt={fEnd(2) + 14} />
